@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planejamento Financeiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0D1013; --surface:#14191E; --surface2:#1B2228; --surface3:#232B33;
+  --line:rgba(236,231,222,.09); --line2:rgba(236,231,222,.16);
+  --ink:#ECE7DE; --ink2:#B9B3A8; --muted:#7F8891;
+  --red:#EC0000; --red2:#B30000; --sand:#C8B48F; --steel:#7E97AC; --green:#7FA88A;
+  --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --sans:"Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+
+/* ---------- Shell ---------- */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:#0A0C0F;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.brand{padding:28px 26px 22px;border-bottom:1px solid var(--line)}
+.brand .rule{width:28px;height:2px;background:var(--red);margin-bottom:14px}
+.brand h1{font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.05;margin:0;letter-spacing:.2px}
+.brand p{margin:8px 0 0;color:var(--muted);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.nav{padding:14px 0;flex:1;overflow:auto}
+.nav button{display:flex;align-items:center;gap:14px;width:100%;padding:11px 26px;background:none;border:0;border-left:2px solid transparent;color:var(--ink2);cursor:pointer;text-align:left;font-size:13px;letter-spacing:.01em}
+.nav button .n{font-family:var(--serif);font-size:15px;color:var(--muted);width:18px}
+.nav button:hover{color:var(--ink);background:rgba(255,255,255,.02)}
+.nav button.on{color:var(--ink);border-left-color:var(--red);background:linear-gradient(90deg,rgba(236,0,0,.08),transparent 70%)}
+.nav button.on .n{color:var(--red)}
+.side-foot{padding:18px 26px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.side-foot b{display:block;color:var(--ink2);font-weight:500;font-size:12px}
+
+.main{min-width:0}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:16px 40px;background:rgba(13,16,19,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .who{flex:1;min-width:0}
+.top .who small{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.top .who span{font-family:var(--serif);font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--line2);background:transparent;border-radius:2px;cursor:pointer;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);transition:.15s}
+.btn:hover{color:var(--ink);border-color:var(--ink2)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:#ff1a1a}
+.btn.ghost{border-color:transparent}
+.btn.sm{padding:6px 10px;font-size:11px}
+.btn svg{width:14px;height:14px}
+
+.page{padding:40px 40px 80px;max-width:1240px}
+.section{display:none}
+.section.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+.h2{font-family:var(--serif);font-weight:500;font-size:40px;line-height:1.05;margin:0 0 10px}
+.lead{color:var(--ink2);max-width:720px;margin:0 0 32px;font-size:14px}
+
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.span2{grid-column:span 2}
+.card{background:var(--surface);border:1px solid var(--line);padding:24px 26px;border-radius:2px}
+.card h3{font-family:var(--serif);font-weight:500;font-size:22px;margin:0 0 4px}
+.card .sub{color:var(--muted);font-size:12px;margin:0 0 18px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card-head h3{margin:0}
+
+/* ---------- Form ---------- */
+.fields{display:grid;gap:14px 18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields.one{grid-template-columns:1fr}
+.fields.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f.full{grid-column:1/-1}
+.f label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.inp{position:relative;display:flex;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:2px;transition:border-color .15s}
+.inp:focus-within{border-color:rgba(236,0,0,.6)}
+.inp .pre,.inp .suf{padding:0 0 0 12px;color:var(--muted);font-size:12px;white-space:nowrap}
+.inp .suf{padding:0 12px 0 0}
+.inp input,.inp select{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:10px 12px;font-size:14px}
+.inp select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.inp select option{background:var(--surface2);color:var(--ink)}
+.inp input[type=number]{-moz-appearance:textfield}
+textarea.ta{width:100%;min-height:140px;background:var(--surface2);border:1px solid var(--line);border-radius:2px;padding:12px 14px;outline:0;resize:vertical;line-height:1.6}
+textarea.ta:focus{border-color:rgba(236,0,0,.6)}
+.toggle{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;color:var(--ink2);font-size:13px;padding:8px 0}
+.toggle input{display:none}
+.toggle i{width:34px;height:18px;border-radius:10px;background:var(--surface3);position:relative;transition:.2s;flex:none}
+.toggle i:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--ink2);transition:.2s}
+.toggle input:checked+i{background:var(--red)}
+.toggle input:checked+i:after{left:18px;background:#fff}
+
+/* tables / lists */
+.rows{width:100%;border-collapse:collapse}
+.rows th{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;padding:0 8px 8px 0}
+.rows td{padding:4px 8px 4px 0;vertical-align:middle}
+.rows td .inp input,.rows td .inp select{padding:8px 10px;font-size:13px}
+.rows .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:4px 6px}
+.rows .x:hover{color:var(--red)}
+.add{margin-top:10px}
+.total-line{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:13px;color:var(--ink2)}
+.total-line b{font-family:var(--serif);font-size:20px;font-weight:500;color:var(--ink)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:20px}
+.kpi{background:var(--surface);padding:20px 22px}
+.kpi small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;min-height:28px}
+.kpi b{display:block;font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.05;letter-spacing:-.01em}
+.kpi em{display:block;font-style:normal;color:var(--ink2);font-size:12px;margin-top:6px}
+.kpi.hl{background:linear-gradient(160deg,#1E1416,var(--surface) 70%)}
+.kpi.hl b{color:#fff}
+.kpi.hl small{color:#E07272}
+.pos{color:var(--green)!important}.neg{color:#E35B5B!important}
+
+.note{border-left:2px solid var(--red);padding:12px 16px;background:rgba(236,0,0,.05);color:var(--ink2);font-size:13px;margin:16px 0 0}
+.note.soft{border-color:var(--line2);background:var(--surface2)}
+.chart{width:100%;margin-top:6px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:16px;height:2px;display:inline-block}
+
+table.data{width:100%;border-collapse:collapse;font-size:13px}
+table.data th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line2)}
+table.data th:first-child,table.data td:first-child{text-align:left}
+table.data td{white-space:nowrap;text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.data tr.best td{color:#fff;background:rgba(236,0,0,.07)}
+table.data tr.tot td{border-top:1px solid var(--line2);font-weight:500;color:var(--ink)}
+.scroll{overflow-x:auto}
+
+.bars .bar{display:grid;grid-template-columns:170px 1fr 120px;gap:12px;align-items:center;padding:7px 0;font-size:13px}
+.bars .track{height:8px;background:var(--surface3);position:relative}
+.bars .fill{position:absolute;left:0;top:0;bottom:0;background:var(--ink2)}
+.bars .fill.r{background:var(--red)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 20px}
+.pill{display:inline-block;padding:3px 10px;border:1px solid var(--line2);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.pill.ok{border-color:rgba(127,168,138,.5);color:var(--green)}
+.pill.warn{border-color:rgba(236,0,0,.5);color:#E35B5B}
+.muted{color:var(--muted)}
+.hide{display:none!important}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.sec-head .pdf-t{flex:none;margin-top:4px;border:1px solid var(--line2);padding:8px 14px;border-radius:2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.nav button .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:transparent;border:1px solid var(--muted);flex:none}
+.nav button .dot.on{background:var(--red);border-color:var(--red)}
+.modal{position:fixed;inset:0;background:rgba(5,7,9,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+.modal.on{display:flex}
+.modal .box{background:var(--surface);border:1px solid var(--line2);width:min(520px,100%);max-height:90vh;overflow:auto;padding:28px 30px}
+.modal h3{font-family:var(--serif);font-weight:500;font-size:28px;margin:0 0 4px}
+.modal .row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}
+.modal .row .toggle{flex:1}
+.modal .row small{color:var(--muted);font-size:11px;white-space:nowrap}
+.modal .acts{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--surface3);border:1px solid var(--line2);padding:12px 20px;font-size:13px;transition:.25s;z-index:50;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:1100px){.g4,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}.side{position:relative;height:auto}.nav{display:flex;overflow-x:auto;padding:0}.nav button{white-space:nowrap;border-left:0;border-bottom:2px solid transparent;padding:12px 16px}.nav button.on{border-bottom-color:var(--red)}.side-foot,.brand p{display:none}.brand{padding:16px 20px}
+  .page{padding:28px 18px 60px}.top{padding:12px 18px;flex-wrap:wrap}.g2,.g3,.fields,.fields.three{grid-template-columns:1fr}.span2{grid-column:auto}.h2{font-size:32px}.bars .bar{grid-template-columns:110px 1fr 90px}
+}
+
+/* ---------- Report (print) ---------- */
+#report{display:none}
+#report.render{display:block;position:fixed;left:-12000px;top:0;z-index:-1}
+.busy{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--ink2)}
+.busy i{width:18px;height:18px;border:2px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@page{size:A4;margin:0}
+@media print{
+  html,body{background:#fff!important;color:#1B232B}
+  .app,.toast{display:none!important}
+  #report{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.rp{font-family:var(--sans);color:#1B232B;font-size:10pt;line-height:1.5}
+.rp .pg{width:210mm;height:297mm;overflow:hidden;padding:17mm 18mm 20mm;position:relative;page-break-after:always;break-after:page;background:#fff}
+.rp .pg:last-child{page-break-after:auto;break-after:auto}
+.rp .cover{background:#0D1013;color:#ECE7DE;display:flex;flex-direction:column;justify-content:space-between;padding:26mm 22mm}
+.rp .cover .top-r{display:flex;justify-content:space-between;font-size:8pt;letter-spacing:.2em;text-transform:uppercase;color:#8E969E}
+.rp .cover .rule{width:40px;height:2px;background:#EC0000;margin-bottom:10mm}
+.rp .cover h1{font-family:var(--serif);font-weight:500;font-size:48pt;line-height:.98;margin:0 0 8mm;color:#fff}
+.rp .cover .cl{font-family:var(--serif);font-size:20pt;color:#ECE7DE}
+.rp .cover .meta{display:grid;grid-template-columns:1fr 1fr;gap:6mm;border-top:1px solid rgba(236,231,222,.18);padding-top:8mm;font-size:9pt;color:#B9B3A8}
+.rp .cover .meta b{display:block;color:#fff;font-weight:500;font-size:10.5pt;margin-top:2px}
+.rp .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #D9D4CB;padding-bottom:3.5mm;margin-bottom:7mm;font-size:7.5pt;letter-spacing:.18em;text-transform:uppercase;color:#7F8891}
+.rp .ph b{color:#EC0000;font-weight:500}
+.rp .pf{position:absolute;left:18mm;right:18mm;bottom:10mm;display:flex;justify-content:space-between;font-size:7pt;color:#9AA1A8;border-top:1px solid #ECE8E1;padding-top:3mm}
+.rp h2{font-family:var(--serif);font-weight:500;font-size:26pt;line-height:1.05;margin:0 0 3mm}
+.rp .eb{font-size:7.5pt;letter-spacing:.2em;text-transform:uppercase;color:#EC0000;margin-bottom:2mm}
+.rp .ld{color:#4F5961;margin:0 0 5mm;max-width:150mm}
+.rp h4{font-family:var(--serif);font-weight:500;font-size:13.5pt;margin:5mm 0 2mm}
+.rp .kp{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #E1DCD3;margin-bottom:5mm}
+.rp .kp.k3{grid-template-columns:repeat(3,1fr)}
+.rp .kp div{padding:3.2mm 4mm;border-right:1px solid #E1DCD3}
+.rp .kp div:last-child{border-right:0}
+.rp .kp small{display:block;font-size:6.8pt;letter-spacing:.12em;text-transform:uppercase;color:#7F8891;min-height:7mm}
+.rp .kp b{display:block;font-family:var(--serif);font-weight:600;font-size:15.5pt;line-height:1.1;margin-top:1.5mm}
+.rp .kp .d{background:#0D1013;color:#fff}.rp .kp .d small{color:#E07272}
+.rp table{width:100%;border-collapse:collapse;font-size:8.6pt;margin-bottom:3mm}
+.rp th{font-size:6.8pt;letter-spacing:.12em;text-transform:uppercase;color:#7F8891;font-weight:500;text-align:right;padding:1.6mm 2.5mm;border-bottom:1px solid #1B232B}
+.rp th:first-child,.rp td:first-child{text-align:left}
+.rp td:not(:first-child){white-space:nowrap}
+.rp td{text-align:right;padding:1.5mm 2.5mm;border-bottom:1px solid #ECE8E1;font-variant-numeric:tabular-nums}
+.rp tr.best td{background:#FBF1F1;font-weight:600}
+.rp tr.tot td{border-top:1px solid #1B232B;font-weight:600}
+.rp .two{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+.rp .box{border-left:2px solid #EC0000;padding:3mm 5mm;background:#F7F5F1;color:#333C44;margin:3mm 0;font-size:9pt}
+.rp .chart svg{width:100%;height:auto}
+.rp .lg{display:flex;gap:6mm;font-size:7.5pt;color:#4F5961;margin-top:2mm}
+.rp .lg i{display:inline-block;width:10px;height:2px;margin-right:2mm;vertical-align:middle}
+.rp .obs{white-space:pre-wrap;font-size:10pt;line-height:1.65;color:#2A333B}
+.rp .disc{font-size:7.2pt;color:#7F8891;line-height:1.55;border-top:1px solid #E1DCD3;padding-top:4mm;margin-top:8mm}
+.rp .sig{display:grid;grid-template-columns:1fr 1fr;gap:14mm;margin-top:22mm}
+.rp .sig div{border-top:1px solid #1B232B;padding-top:2mm;font-size:8pt;color:#4F5961}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="rule"></div><h1>Planejamento<br>Financeiro</h1><p>Wealth Planning</p></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot"><b id="sf-assessor"></b><span id="sf-cargo"></span></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="who"><small>Cliente</small><span id="top-name">Novo cliente</span></div>
+      <button class="btn ghost" id="b-new" title="Começar um planejamento em branco">Novo</button>
+      <button class="btn" id="b-open" title="Abrir planejamento salvo (.json)">Abrir</button>
+      <button class="btn" id="b-save" title="Salvar planejamento (.json)">Salvar</button>
+      <button class="btn primary" id="b-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 14h6M9 18h4"/></svg>Gerar PDF</button>
+      <input type="file" id="file" accept=".json,application/json" class="hide">
+    </header>
+    <div class="page" id="page"></div>
+  </div>
+</div>
+<div id="report" class="rp"></div>
+<div class="modal" id="modal"><div class="box" id="modal-box"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   ESTADO
+   ===================================================================== */
+const STORE='pf-planejamento-v1';
+const SECTIONS=[
+  ['cliente','Cliente'],['patrimonio','Patrimônio'],['liberdade','Liberdade Financeira'],
+  ['fiscal','Otimização Fiscal'],['protecao','Proteção & Sucessão'],['fluxo','Fluxo de Caixa'],
+  ['aquisicoes','Aquisições'],['alugar','Alugar × Comprar'],['alavancagem','Alavancagem'],['imovel','Imóvel × Carteira'],['relatorio','Premissas & Relatório']
+];
+// aba -> seção do PDF
+const SEC_PDF={cliente:'resumo',patrimonio:'resumo',liberdade:'liberdade',fiscal:'fiscal',protecao:'protecao',fluxo:'fluxo',aquisicoes:'aquisicoes',alugar:'alugar',alavancagem:'alavancagem',imovel:'imovel'};
+const PDF_LIST=[['resumo','Situação atual (cliente e patrimônio)'],['liberdade','Liberdade financeira'],['fiscal','Otimização fiscal'],['protecao','Proteção & sucessão'],['fluxo','Fluxo de caixa'],['aquisicoes','Aquisições'],['alugar','Alugar × comprar'],['alavancagem','Alavancagem com consórcio'],['imovel','Imóvel × carteira'],['recomendacoes','Recomendações e assinaturas']];
+// UPF-RS 2026 e UFM Porto Alegre 2026
+const UPF_RS=28.3264, UFM_POA=6.0411;
+const ITCD_RS=[[2000,0],[10000,.03],[30000,.04],[50000,.05],[Infinity,.06]]; // faixas em UPF-RS, causa mortis (Lei 8.821/89, art. 18)
+const PERFIS=['Conservador','Moderado','Sofisticado','Agressivo'];
+
+function blank(){
+  return {
+    meta:{assessor:'Alfredo Furquim',cargo:'Assessor de Investimentos',contato:'',data:new Date().toISOString().slice(0,10)},
+    c1:{nome:'',estadoCivil:'',idade:'',renda:'',tributacao:'CLT',profissao:''},
+    temC2:false,
+    c2:{nome:'',estadoCivil:'',idade:'',renda:'',tributacao:'CLT',profissao:''},
+    regime:'',
+    dependentes:[],
+    obj:{custoAtual:'',aporte:'',custoDesejado:'',prazo:'',perfil:'Moderado',expectativa:85,aporteInflacao:false},
+    invest:[{inst:'',valor:''}],
+    imob:[{item:'',valor:''}],
+    partic:[],
+    financ:[],
+    cartas:[],
+    prev:{saldo:'',modelo:'PGBL',contribAnual:'',empresa:false},
+    seguro:{pilar:true,possui:false,capital:'',premio:'',testamento:false},
+    fiscal:{quem:'c1',saude:'',dependentes:0,educPropria:'',educDep:'',pgblAtual:'',inss:true},
+    risco:{uf:'RS',metodo:'cheia',meacao:'',herdeiros:'',itcmd:4,emol:2,honor:6},
+    fluxo:[],
+    aq:{valor:'',entrada:'',taxa:10.58,tabela:'Price',parcelas:200,simul:10,admCarta:22,prazoCarta:180},
+    ac:{valor:'',entrada:'',taxa:11.5,tabela:'SAC',prazo:360,aluguel:'',reajAluguel:5,valoriz:5,itbiFin:true,cartorio:1.5,manut:0,horizonte:20},
+    alav:{valor:200000,adm:22,modalidade:'Parcela cheia',prazo:180,contemplacao:12,venda:30,incc:true,irGanho:15,simul:15},
+    imovel:{valor:'',aluguel:'',custos:'',irModo:'progressiva',irAluguel:27.5,igpm:6.5,irVenda:15,irCarteira:15,anos:15},
+    prem:{cdiMedio:13.65,cdiAtual:13.65,ipca:5,incc:7.2,ir:15,rent:{Conservador:14.65,Moderado:15.65,Sofisticado:16.65,Agressivo:17.04}},
+    rel:{obs:'',secoes:{resumo:true,liberdade:true,fiscal:true,protecao:true,fluxo:false,aquisicoes:false,alugar:false,alavancagem:false,imovel:false,recomendacoes:true}}
+  };
+}
+function example(){
+  const s=blank();
+  Object.assign(s.c1,{nome:'Ricardo Almeida',estadoCivil:'Casado',idade:42,renda:45000,tributacao:'CLT',profissao:'Médico'});
+  s.temC2=true;Object.assign(s.c2,{nome:'Fernanda Almeida',estadoCivil:'Casada',idade:39,renda:22000,tributacao:'CLT',profissao:'Arquiteta'});
+  s.regime='Comunhão parcial';
+  s.dependentes=[{nome:'Lucas',idade:9},{nome:'Marina',idade:6}];
+  Object.assign(s.obj,{custoAtual:28000,aporte:20000,custoDesejado:35000,prazo:15,perfil:'Moderado'});
+  s.invest=[{inst:'Instituição principal',valor:1200000},{inst:'Outra instituição',valor:450000}];
+  s.imob=[{item:'Residência',valor:1800000},{item:'Casa de praia',valor:900000}];
+  s.partic=[{empresa:'Clínica (30%)',valor:600000}];
+  s.financ=[];
+  s.prev={saldo:180000,modelo:'PGBL',contribAnual:24000,empresa:false};
+  s.seguro={pilar:true,possui:true,capital:500000,premio:4800,testamento:false};
+  Object.assign(s.fiscal,{quem:'c1',saude:1800,dependentes:2,educPropria:0,educDep:3500,pgblAtual:24000,inss:true});
+  s.fluxo=[
+    {classe:'Renda Fixa',ativo:'NTN-B 2030',valor:150000,idx:'IPCA+',taxa:7.28,freq:'Fev/Ago',ir:true},
+    {classe:'Renda Fixa',ativo:'Debênture incentivada',valor:200000,idx:'IPCA+',taxa:7.3,freq:'Mar/Set',ir:false},
+    {classe:'Renda Fixa',ativo:'CRI',valor:120000,idx:'IPCA+',taxa:7.8,freq:'Jun/Dez',ir:false},
+    {classe:'Renda Fixa',ativo:'CDB pós',valor:300000,idx:'CDI+',taxa:1.2,freq:'Mensal',ir:true},
+    {classe:'FIIs',ativo:'Carteira de FIIs',valor:250000,idx:'D/Y',taxa:11,freq:'Mensal',ir:false}
+  ];
+  s.aq={valor:1200000,entrada:360000,taxa:10.58,tabela:'SAC',parcelas:240,simul:15,admCarta:22,prazoCarta:200};
+  s.ac={valor:1500000,entrada:450000,taxa:11.5,tabela:'SAC',prazo:360,aluguel:6500,reajAluguel:5,valoriz:5,itbiFin:true,cartorio:1.5,manut:0,horizonte:20};
+  s.imovel={valor:1000000,aluguel:4500,custos:600,irModo:'progressiva',irAluguel:27.5,igpm:5.5,irVenda:15,irCarteira:15,anos:15};
+  Object.assign(s.rel.secoes,{alugar:true,alavancagem:true});
+  s.rel.obs='Próximos passos sugeridos:\n1. Ajustar o aporte mensal para o valor ideal indicado na seção de Liberdade Financeira.\n2. Completar a contribuição em PGBL até 12% da renda bruta para maximizar a dedução no IR.\n3. Revisar a cobertura de seguro de vida frente ao custo estimado de sucessão.';
+  return s;
+}
+function merge(base,src){ // preserva novos campos quando o JSON é de versão antiga
+  if(src===null||typeof src!=='object'||Array.isArray(src))return src===undefined?base:src;
+  const out=Array.isArray(base)?[]:{...base};
+  for(const k in src){out[k]=(base&&typeof base[k]==='object'&&!Array.isArray(base[k])&&base[k]!==null)?merge(base[k],src[k]):src[k];}
+  return out;
+}
+let S;
+try{const raw=localStorage.getItem(STORE);S=raw?merge(blank(),JSON.parse(raw)):example();}catch(e){S=example();}
+// migra premissas da versão anterior (CDI 9,07% / 14,65%) para o CDI atual
+if(S.prem&&n(S.prem.cdiMedio)===9.07&&n(S.prem.cdiAtual)===14.65){S.prem=blank().prem;}
+let current='cliente';
+
+/* =====================================================================
+   UTILITÁRIOS
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function n(v){if(typeof v==='number')return isFinite(v)?v:0;if(v===null||v===undefined||v==='')return 0;let s=String(v).trim().replace(/[^\d,.\-]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const x=parseFloat(s);return isFinite(x)?x:0;}
+const sum=(arr,k)=>arr.reduce((a,b)=>a+n(b[k]),0);
+const nf=(d)=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const NF0=nf(0),NF2=nf(2);
+const brl=(v,d=0)=>isFinite(v)?(v<0?'− ':'')+'R$ '+(d?NF2:NF0).format(Math.abs(v)):'—';
+function brlC(v){if(!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'− ':'';if(a>=1e9)return s+'R$ '+nf(2).format(a/1e9)+' bi';if(a>=1e6)return s+'R$ '+nf(2).format(a/1e6)+' mi';if(a>=1e4)return s+'R$ '+NF0.format(a/1e3)+' mil';return s+'R$ '+NF0.format(a);}
+const pct=(v,d=2)=>isFinite(v)?nf(d).format(v*100)+'%':'—';
+const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function set(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks[ks.length-1]]=v;}
+function fmtMoneyField(v){if(v===''||v===null||v===undefined)return '';const x=n(v);return NF2.format(x).replace(/,00$/,'');}
+function fmtNumField(v){if(v===''||v===null||v===undefined)return '';return String(v).replace('.',',');}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
+const today=()=>{const d=S.meta.data?new Date(S.meta.data+'T12:00:00'):new Date();return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});};
+function familyName(){const a=(S.c1.nome||'').trim(),b=S.temC2?(S.c2.nome||'').trim():'';if(a&&b)return a+' & '+b;return a||b||'Novo cliente';}
+
+/* ---------- campos ---------- */
+// t: money | pct | num | int | text | select | toggle
+function F(label,key,t='money',o={}){
+  const v=get(S,key);
+  const cls='f'+(o.full?' full':'');
+  if(t==='toggle')return `<div class="${cls}"><label>&nbsp;</label><label class="toggle"><input type="checkbox" data-k="${key}" data-t="toggle" ${v?'checked':''}><i></i>${label}</label></div>`;
+  let ctrl;
+  if(t==='select'){ctrl=`<select data-k="${key}" data-t="select">${o.opts.map(x=>{const [val,lab]=Array.isArray(x)?x:[x,x];return `<option value="${esc(val)}" ${String(v)===String(val)?'selected':''}>${esc(lab)}</option>`}).join('')}</select>`;}
+  else{
+    const val=t==='money'?fmtMoneyField(v):(t==='pct'||t==='num')?fmtNumField(v):esc(v);
+    const mode=(t==='text')?'text':(t==='int')?'numeric':'decimal';
+    ctrl=`<input type="text" inputmode="${mode}" data-k="${key}" data-t="${t}" value="${val}" placeholder="${esc(o.ph||'')}" autocomplete="off">`;
+  }
+  const pre=o.pre??(t==='money'?'R$':''),suf=o.suf??(t==='pct'?'%':'');
+  return `<div class="${cls}">${label?`<label>${label}</label>`:''}<div class="inp">${pre?`<span class="pre">${pre}</span>`:''}${ctrl}${suf?`<span class="suf">${suf}</span>`:''}</div></div>`;
+}
+function cell(key,t='money',o={}){return F('',key,t,o).replace('<div class="f">','<div>').replace(/<div class="f full">/,'<div>');}
+
+/* =====================================================================
+   CÁLCULOS
+   ===================================================================== */
+const P=()=>S.prem;
+const rentAnual=()=>n(P().rent[S.obj.perfil])/100;
+const infl=()=>n(P().ipca)/100;
+const irInv=()=>n(P().ir)/100;
+const investido=()=>sum(S.invest,'valor');
+const imobilizado=()=>sum(S.imob,'valor')+sum(S.partic,'valor');
+const dividas=()=>sum(S.financ,'saldo');
+function fv(rate,nper,pmt,pv,type=0){ // convenção Excel
+  if(rate===0)return -(pv+pmt*nper);
+  const f=Math.pow(1+rate,nper);return -(pv*f+pmt*(1+rate*type)*(f-1)/rate);
+}
+function pmtTo(target,pv,rate,nper){ // aporte mensal para chegar em target partindo de pv
+  if(nper<=0)return 0;if(rate===0)return (target-pv)/nper;
+  const f=Math.pow(1+rate,nper);return (target-pv*f)*rate/(f-1);
+}
+
+function calcLiberdade(){
+  const r=rentAnual(),inf=infl(),ir=irInv();
+  const realLiq=((1+r*(1-ir))/(1+inf))-1;
+  const k=Math.pow(1+realLiq,1/12)-1;
+  const idade=n(S.c1.idade)||35, prazo=Math.max(0,Math.round(n(S.obj.prazo))), exp=n(S.obj.expectativa)||85;
+  const aporte=n(S.obj.aporte), custo=n(S.obj.custoDesejado), inv=investido();
+  const capPerp=k>0?custo/k:NaN;
+  const anosRenda=Math.max(0,exp-(idade+prazo));
+  const capConsumo=k>0?custo*(1-Math.pow(1+k,-12*anosRenda))/k:custo*12*anosRenda;
+  const aporteIdeal=Math.max(0,pmtTo(capPerp,inv,k,prazo*12));
+  const aporteMin=Math.max(0,pmtTo(capConsumo,inv,k,prazo*12));
+  const path=(ap)=>{const pts=[];let v=inv,a=ap,aportado=inv;pts.push({x:idade,y:v});
+    for(let t=1;t<=exp-idade;t++){
+      if(t<=prazo){if(S.obj.aporteInflacao&&t>1)a=a*(1+inf);v=v*Math.pow(1+k,12)+a*(Math.pow(1+k,12)-1)/k;aportado+=a*12;}
+      else{v=v*Math.pow(1+k,12)-custo*(Math.pow(1+k,12)-1)/k;}
+      pts.push({x:idade+t,y:Math.max(0,v)});
+    }return {pts,aportado};};
+  const atual=path(aporte), ideal=path(aporteIdeal);
+  const carteiraPrazo=atual.pts[Math.min(prazo,atual.pts.length-1)].y;
+  // idade em que atinge a independência mantendo o aporte atual
+  let idadeLib=null;{let v=inv,a=aporte;for(let t=0;t<=70;t++){if(v>=capPerp){idadeLib=idade+t;break;}if(S.obj.aporteInflacao&&t>0)a*=1+inf;v=v*Math.pow(1+k,12)+a*(Math.pow(1+k,12)-1)/k;}}
+  // até que idade o patrimônio dura no cenário atual
+  let esgota=null;for(const p of atual.pts){if(p.x>idade+prazo&&p.y<=0){esgota=p.x;break;}}
+  const rendaPossivel=carteiraPrazo*k; // renda perpétua mensal com a carteira projetada
+  return {r,inf,ir,realLiq,k,idade,prazo,exp,aporte,custo,inv,capPerp,capConsumo,anosRenda,aporteIdeal,aporteMin,atual,ideal,carteiraPrazo,idadeLib,esgota,rendaPossivel,
+    idadeOk:!!n(S.c1.idade),aportadoPrazo:atual.aportado};
+}
+
+/* ---- IR 2026 (Lei 15.270/2025) ---- */
+const TAB_ANUAL=[[29145.60,0,0],[33919.80,.075,2185.92],[45012.60,.15,4729.92],[55976.16,.225,8105.88],[Infinity,.275,10904.76]];
+const INSS_FAIXAS=[[1621.00,.075],[2902.84,.09],[4354.27,.12],[8475.55,.14]];
+const TETO_EDUC=3561.50, DED_DEP=2275.08, TETO_SIMPL=17640;
+function irTabela(base){if(base<=0)return 0;for(const [lim,a,d] of TAB_ANUAL)if(base<=lim)return Math.max(0,base*a-d);return 0;}
+function redutorAnual(rend,imp){let red=0;if(rend<=60000)red=imp;else if(rend<=88200)red=Math.max(0,8429.73-0.095575*rend);return Math.min(red,imp);}
+function inssMensal(sal){let prev=0,t=0;for(const [lim,a] of INSS_FAIXAS){if(sal>prev){t+=(Math.min(sal,lim)-prev)*a;}prev=lim;}return t;}
+function calcFiscal(){
+  const f=S.fiscal,c=f.quem==='c2'&&S.temC2?S.c2:S.c1;
+  const rm=n(c.renda), R=rm*(12+1/3);
+  const inss=f.inss?inssMensal(rm)*12:0;
+  const saude=n(f.saude)*12;
+  const educP=Math.min(n(f.educPropria)*12,TETO_EDUC);
+  const ndep=Math.max(0,Math.round(n(f.dependentes)));
+  const educD=Math.min(n(f.educDep)*12,TETO_EDUC*ndep);
+  const dep=ndep*DED_DEP;
+  const lim=R*0.12;
+  const pgblAtual=Math.min(n(f.pgblAtual),lim);
+  const calc=(deds)=>{const base=Math.max(0,R-deds);const bruto=irTabela(base);return {base,ir:bruto-redutorAnual(R,bruto)};};
+  const simplDed=Math.min(R*0.2,TETO_SIMPL);
+  const s=calc(simplDed);
+  const baseDeds=inss+saude+educP+educD+dep;
+  const comp=calc(baseDeds+pgblAtual);
+  const comp12=calc(baseDeds+lim);
+  const atualMelhor=Math.min(s.ir,comp.ir);
+  const economia=Math.max(0,atualMelhor-comp12.ir);
+  const pgblAdicional=Math.max(0,lim-pgblAtual);
+  return {nome:c.nome||'Cônjuge',rm,R,inss,saude,educP,educD,dep,lim,pgblAtual,simplDed,s,comp,comp12,atualMelhor,economia,pgblAdicional,
+    modeloAtual:s.ir<=comp.ir?'Simplificada':'Completa',aliqEf:R>0?comp12.ir/R:0,
+    retornoPgbl:pgblAdicional>0?(Math.max(0,comp.ir-comp12.ir))/pgblAdicional:0,contribuiINSS:f.inss};
+}
+
+function meacaoAuto(){return S.temC2&&/comunh/i.test(S.regime||'')?50:0;}
+function herdeirosAuto(){return Math.max(1,S.dependentes.filter(d=>d.nome||d.idade).length||S.dependentes.length);}
+function itcdRS(q,metodo){ // q em R$; retorna {imposto, aliq}
+  const u=q/UPF_RS;if(u<=0)return {imposto:0,aliq:0};
+  if(metodo==='sucessivas'){let prev=0,t=0;for(const [lim,a] of ITCD_RS){if(u>prev)t+=(Math.min(u,lim)-prev)*a;prev=lim;}return {imposto:t*UPF_RS,aliq:t/u};}
+  for(const [lim,a] of ITCD_RS)if(u<=lim)return {imposto:q*a,aliq:a};return {imposto:0,aliq:0};
+}
+function calcITCMD(total){
+  const r=S.risco;
+  const meacao=(r.meacao===''?meacaoAuto():n(r.meacao))/100;
+  const herd=r.herdeiros===''?herdeirosAuto():Math.max(1,Math.round(n(r.herdeiros)));
+  const heranca=total*(1-meacao),quinhao=heranca/herd;
+  let imposto,aliq;
+  if(r.uf==='RS'){const x=itcdRS(quinhao,r.metodo);imposto=x.imposto*herd;aliq=x.aliq;}
+  else{aliq=n(r.itcmd)/100;imposto=heranca*aliq;}
+  return {meacao,herd,heranca,quinhao,imposto,aliq};
+}
+function calcProtecao(){
+  const inv=investido(),im=imobilizado(),prev=n(S.prev.saldo);
+  const total=inv+im;
+  const it=calcITCMD(total);
+  const outros=total*(n(S.risco.emol)+n(S.risco.honor))/100;
+  const custo=it.imposto+outros;
+  const pctC=total?custo/total:0;
+  const seguro=S.seguro.possui?n(S.seguro.capital):0;
+  const r=rentAnual(),inf=infl(),rm=Math.pow(1+r,1/12)-1;
+  const aporte=n(S.obj.aporte);
+  const proj=[];for(let t=0;t<=10;t++){const c=t===0?inv:fv(rm,12*t,-aporte,-inv);const i=im*Math.pow(1+inf,t);proj.push({x:t,pat:c+i,liq:(c+i)*pctC});}
+  // Invalidez: sem aportes, sacando custo de vida atual corrigido pela inflação
+  const custoV=n(S.obj.custoAtual);const inval=[];let v=inv,cv=custoV,dura=null;
+  inval.push({x:0,y:v});
+  for(let t=1;t<=50;t++){v=fv(rm,12,cv,-v,1);inval.push({x:t,y:Math.max(0,v)});if(v<=0&&dura===null){dura=t;break;}cv*=1+inf;}
+  const cobertura=seguro+prev; // previdência normalmente fica fora do inventário e é liquidez imediata aos beneficiários
+  const gap=Math.max(0,custo-cobertura);
+  return {inv,im,prev,pctC,total,custo,seguro,proj,inval,dura,cobertura,gap,custoV,perpetua:dura===null,it,outros};
+}
+
+const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const FREQ={'Mensal':[0,1,2,3,4,5,6,7,8,9,10,11],'Jan/Jul':[0,6],'Fev/Ago':[1,7],'Mar/Set':[2,8],'Abr/Out':[3,9],'Mai/Nov':[4,10],'Jun/Dez':[5,11],'Anual (Dez)':[11]};
+function calcFluxo(){
+  const cdi=n(P().cdiAtual)/100,irp=irInv();
+  const rows=S.fluxo.map(a=>{
+    const t=n(a.taxa)/100,meses=FREQ[a.freq]||[];const np=meses.length||1;
+    let anual;switch(a.idx){case 'CDI+':anual=(1+cdi)*(1+t)-1;break;case '% CDI':anual=cdi*t;break;default:anual=t;}
+    const per=a.idx==='D/Y'?anual/np:Math.pow(1+anual,1/np)-1;
+    const cupom=n(a.valor)*per*(a.ir?1-irp:1);
+    const m=Array(12).fill(0);meses.forEach(i=>m[i]=cupom);
+    return {...a,cupom,m,anual};
+  });
+  const tot=Array(12).fill(0);rows.forEach(r=>r.m.forEach((v,i)=>tot[i]+=v));
+  const ano=tot.reduce((a,b)=>a+b,0),valor=sum(S.fluxo,'valor');
+  return {rows,tot,ano,media:ano/12,valor,yieldLiq:valor?ano/valor:0};
+}
+
+function calcAquisicoes(){
+  const a=S.aq,V=n(a.valor),E=Math.min(n(a.entrada),V),saldo=V-E;
+  const im=Math.pow(1+n(a.taxa)/100,1/12)-1,np=Math.max(1,Math.round(n(a.parcelas)));
+  const rm=Math.pow(1+rentAnual(),1/12)-1,ap=n(S.obj.aporte),inv=investido();
+  const H=Math.max(1,Math.round(n(a.simul)))*12;
+  const price=saldo>0?(im>0?saldo*im/(1-Math.pow(1+im,-np)):saldo/np):0;
+  const pf=(t)=>{if(t>np||saldo<=0)return 0;if(a.tabela==='SAC'){const am=saldo/np;return am+(saldo-am*(t-1))*im;}return price;};
+  let totFin=0;for(let t=1;t<=np;t++)totFin+=pf(t);
+  const nc=Math.max(1,Math.round(n(a.prazoCarta))),parcCarta=V*(1+n(a.admCarta)/100)/nc,totCarta=parcCarta*nc;
+  let base=inv,vista=inv-V,fin=inv-E,cons=inv;const series={base:[],vista:[],fin:[],cons:[]};
+  const push=(t)=>{if(t%12===0){const x=t/12;series.base.push({x,y:base});series.vista.push({x,y:vista});series.fin.push({x,y:fin});series.cons.push({x,y:cons});}};
+  push(0);
+  for(let t=1;t<=H;t++){base=base*(1+rm)+ap;vista=vista*(1+rm)+ap;fin=fin*(1+rm)+ap-pf(t);cons=cons*(1+rm)+ap-(t<=nc?parcCarta:0);push(t);}
+  return {V,E,saldo,im,np,price,pf1:pf(1),pfN:pf(np),totFin,jurosFin:totFin-saldo,nc,parcCarta,totCarta,custoCarta:totCarta-V,H,series,
+    finais:{base,vista,fin,cons},semCaixa:inv<V,anos:H/12};
+}
+
+function itbiPOA(valor,financiado,habit){ // Porto Alegre: 3%; 0,5% sobre o financiado (habitacional, prazo >= 5 anos) até 68.000 UFM
+  if(habit&&financiado>0){const red=Math.min(financiado,68000*UFM_POA);return red*0.005+(valor-red)*0.03;}
+  return valor*0.03;
+}
+function calcAlugar(){
+  const a=S.ac,V=n(a.valor),E=Math.min(n(a.entrada),V),fin=V-E;
+  const np=Math.max(1,Math.round(n(a.prazo))),im=Math.pow(1+n(a.taxa)/100,1/12)-1;
+  const itbi=itbiPOA(V,fin,a.itbiFin&&np>=60),cart=V*n(a.cartorio)/100,custos=itbi+cart;
+  const H=Math.max(1,Math.round(n(a.horizonte)))*12;
+  const rl=Math.pow(1+rentAnual()*(1-irInv()),1/12)-1;
+  const g=n(a.valoriz)/100,reaj=n(a.reajAluguel)/100,man=n(a.manut)/100;
+  const price=fin>0?(im>0?fin*im/(1-Math.pow(1+im,-np)):fin/np):0;
+  let saldo=fin,cC=0,cA=E+custos,alug=n(a.aluguel),juros=0,aluguelPago=0,parc1=0;
+  const comprar=[{x:0,y:V-fin+0}],alugar=[{x:0,y:cA}];
+  // no instante zero o comprador tem imóvel - dívida; o inquilino tem a entrada + custos investidos
+  comprar[0].y=V-fin;
+  for(let t=1;t<=H;t++){
+    if(t>1&&(t-1)%12===0)alug*=1+reaj;
+    let parc=0;
+    if(saldo>0.005&&t<=np){const j=saldo*im;const am=a.tabela==='SAC'?fin/np:price-j;parc=am+j;juros+=j;saldo=Math.max(0,saldo-am);}
+    if(t===1)parc1=parc;
+    const valImovel=V*Math.pow(1+g,t/12);
+    const custoC=parc+valImovel*man/12,custoA=alug;aluguelPago+=alug;
+    cC*=1+rl;cA*=1+rl;
+    const d=custoC-custoA;if(d>0)cA+=d;else cC+=-d;
+    if(t%12===0){comprar.push({x:t/12,y:valImovel-saldo+cC});alugar.push({x:t/12,y:cA});}
+  }
+  let virada=null;for(let i=1;i<comprar.length;i++){if(comprar[i].y>=alugar[i].y){virada=i;break;}}
+  const fC=comprar[comprar.length-1].y,fA=alugar[alugar.length-1].y;
+  return {V,E,fin,np,itbi,cart,custos,parc1,aluguel0:n(a.aluguel),juros,aluguelPago,H,anos:H/12,comprar,alugar,fC,fA,
+    vence:fC>=fA?'Comprar':'Alugar',dif:Math.abs(fC-fA),virada,yieldAluguel:V?n(a.aluguel)*12/V:0,rl:Math.pow(1+rl,12)-1,saldoFinal:saldo};
+}
+function calcAlav(){
+  const a=S.alav,V=n(a.valor),adm=n(a.adm)/100,np=Math.max(1,Math.round(n(a.prazo)));
+  const m=Math.min(np,Math.max(1,Math.round(n(a.contemplacao)))),incc=a.incc?n(P().incc)/100:0;
+  const meia=a.modalidade==='Meia parcela',vendaPct=n(a.venda)/100,irG=n(a.irGanho)/100;
+  const rm=Math.pow(1+rentAnual(),1/12)-1,ap=n(S.obj.aporte),inv=investido();
+  const H=Math.max(1,Math.round(n(a.simul)))*12;
+  const fat=t=>Math.pow(1+incc,Math.floor((t-1)/12));
+  const parcBase=V*(1+adm)/np;
+  const parc=t=>parcBase*fat(t)*(meia?0.5:1);
+  const pagoAte=k=>{let s=0;for(let t=1;t<=k;t++)s+=parc(t);return s;};
+  const vendaEm=k=>vendaPct*V*fat(k);
+  const liq=k=>{const v=vendaEm(k),p=pagoAte(k),gan=v-p;return {venda:v,pago:p,ganhoBruto:gan,ir:Math.max(0,gan)*irG,liq:v-Math.max(0,gan)*irG};};
+  const irr=k=>{const L=liq(k).liq;let lo=-0.99,hi=5;const npv=r=>{let s=0;for(let t=1;t<=k;t++)s-=parc(t)/Math.pow(1+r,t);return s+L/Math.pow(1+r,k);};
+    if(npv(hi)>0)return Infinity;for(let i=0;i<120;i++){const mid=(lo+hi)/2;if(npv(mid)>0)lo=mid;else hi=mid;}return Math.pow(1+(lo+hi)/2,12)-1;};
+  const op=liq(m);
+  let B=inv,C=inv;const sB=[{x:0,y:B}],sC=[{x:0,y:C}];
+  for(let t=1;t<=H;t++){B=B*(1+rm)+ap;C=C*(1+rm)+ap-(t<=m?parc(t):0)+(t===m?op.liq:0);if(t%12===0){sB.push({x:t/12,y:B});sC.push({x:t/12,y:C});}}
+  const meses=[...new Set([1,2,3,6,9,12,18,24,36,48,60,m])].filter(k=>k<=np).sort((x,y)=>x-y);
+  const tabela=meses.map(k=>{const l=liq(k);return {mes:k,...l,ret:l.pago?(l.liq-l.pago)/l.pago:0,mult:l.pago?l.venda/l.pago:0,tir:irr(k)};});
+  return {V,np,m,parc1:parc(1),parcBase,meia,op,ret:op.pago?(op.liq-op.pago)/op.pago:0,tir:irr(m),B,C,ganhoCarteira:C-B,sB,sC,tabela,anos:H/12,rm,rAnual:rentAnual(),incc};
+}
+
+const TAB_MENSAL=[[2428.80,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]];
+function irMensal(base){ // carnê-leão 2026: tabela mensal + redutor da Lei 15.270/2025
+  if(base<=0)return 0;let imp=0;for(const [lim,a,d] of TAB_MENSAL)if(base<=lim){imp=Math.max(0,base*a-d);break;}
+  let red=0;if(base<=5000)red=imp;else if(base<=7350)red=Math.max(0,978.62-0.133145*base);return Math.max(0,imp-Math.min(red,imp));
+}
+function calcImovel(){
+  const m=S.imovel,V=n(m.valor),anos=Math.max(1,Math.round(n(m.anos))),g=n(m.igpm)/100,r=rentAnual();
+  const irV=n(m.irVenda)/100,irC=n(m.irCarteira)/100,irA=n(m.irAluguel)/100;
+  const taxA=b=>m.irModo==='fixa'?b*irA:irMensal(b);
+  const liqMes=y=>{const b=Math.max(0,(n(m.aluguel)-n(m.custos))*Math.pow(1+g,y-1));return {bruto:n(m.aluguel)*Math.pow(1+g,y-1),base:b,ir:taxA(b),liq:b-taxA(b)};};
+  let somaAl=0,alInvG=0,contrib=0,somaDiv=0;const imPts=[],imRPts=[],cPts=[],cRPts=[],rows=[];
+  for(let y=1;y<=anos;y++){
+    const a=liqMes(y),imv=V*Math.pow(1+g,y);
+    somaAl+=a.liq*12;alInvG=(alInvG+a.liq*12)*(1+r);contrib+=a.liq*12;
+    const alInvNet=contrib+(alInvG-contrib)*(1-irC);
+    somaDiv+=V*r*(1-irC);
+    const F=V*Math.pow(1+r,y),Fnet=V+(F-V)*(1-irC);
+    const ganhoImv=(imv-V)*(1-irV);
+    imPts.push({x:y,y:V+ganhoImv+somaAl});imRPts.push({x:y,y:V+ganhoImv+alInvNet});cPts.push({x:y,y:V+somaDiv});cRPts.push({x:y,y:Fnet});
+    rows.push({ano:y,imv,alug:a.bruto,alLiq:a.liq,alInv:alInvNet,divMes:V*r/12*(1-irC),fundo:F,divReinv:V*Math.pow(1+r,y-1)*r/12});
+  }
+  const a1=liqMes(1);
+  const fin=[['Imóvel — aluguel guardado',imPts[anos-1].y],['Imóvel — aluguel reinvestido',imRPts[anos-1].y],['Carteira — rendimentos sacados',cPts[anos-1].y],['Carteira — rendimentos reinvestidos',cRPts[anos-1].y]];
+  return {V,anos,alug0:a1.liq,irAlug0:a1.ir,yieldImovel:V?a1.liq*12/V:0,r,series:{imPts,imRPts,cPts,cRPts},fin,rows,best:fin.reduce((a,b)=>b[1]>a[1]?b:a)};
+}
+
+/* =====================================================================
+   GRÁFICO (SVG)
+   ===================================================================== */
+function chart(series,o={}){
+  const W=o.w||760,H=o.h||280,L=72,R=16,T=16,B=34;
+  const theme=o.light?{grid:'#E6E1D8',axis:'#7F8891',txt:'#4F5961'}:{grid:'rgba(236,231,222,.08)',axis:'#7F8891',txt:'#8E969E'};
+  const all=series.flatMap(s=>s.data);if(!all.length)return '';
+  let x0=Math.min(...all.map(p=>p.x)),x1=Math.max(...all.map(p=>p.x));if(x1===x0)x1=x0+1;
+  let y0=Math.min(0,...all.map(p=>p.y)),y1=Math.max(...all.map(p=>p.y),o.hline?o.hline.y:0);
+  if(y1===y0)y1=y0+1;
+  const step=nice((y1-y0)/4);y1=Math.ceil(y1/step)*step;y0=Math.floor(y0/step)*step;
+  const sx=x=>L+(x-x0)/(x1-x0)*(W-L-R),sy=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
+  let g='';
+  for(let v=y0;v<=y1+1e-6;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="${theme.grid}" stroke-width="1"/><text x="${L-10}" y="${sy(v)+4}" text-anchor="end" font-size="11" fill="${theme.txt}" font-family="Inter,Arial">${brlC(v).replace('R$ ','')}</text>`;}
+  const xt=o.xticks||6,xstep=[1,2,5,10,20,25,50,100].find(v=>v>=(x1-x0)/xt)||100,xs=[];for(let x=Math.ceil(x0/xstep)*xstep;x<=x1+1e-9;x+=xstep)xs.push(Math.round(x));
+  [...new Set(xs)].forEach(x=>{g+=`<text x="${sx(x)}" y="${H-10}" text-anchor="middle" font-size="11" fill="${theme.txt}" font-family="Inter,Arial">${o.xfmt?o.xfmt(x):x}</text>`;});
+  if(o.vline!=null&&o.vline>x0&&o.vline<x1)g+=`<line x1="${sx(o.vline)}" x2="${sx(o.vline)}" y1="${T}" y2="${H-B}" stroke="${theme.axis}" stroke-dasharray="3 4" stroke-width="1"/><text x="${sx(o.vline)+6}" y="${T+12}" font-size="10.5" fill="${theme.txt}" font-family="Inter,Arial">${esc(o.vlabel||'')}</text>`;
+  if(o.hline&&isFinite(o.hline.y))g+=`<line x1="${L}" x2="${W-R}" y1="${sy(o.hline.y)}" y2="${sy(o.hline.y)}" stroke="${o.hline.color||'#C8B48F'}" stroke-dasharray="6 5" stroke-width="1.2"/><text x="${W-R}" y="${sy(o.hline.y)-6}" text-anchor="end" font-size="10.5" fill="${o.hline.color||'#C8B48F'}" font-family="Inter,Arial">${esc(o.hline.label||'')}</text>`;
+  series.forEach((s,i)=>{
+    const d=s.data.map((p,j)=>(j?'L':'M')+sx(p.x).toFixed(1)+' '+sy(p.y).toFixed(1)).join(' ');
+    if(s.area){const id='g'+Math.random().toString(36).slice(2,8);g+=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity="${o.light?.16:.22}"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${sx(s.data[s.data.length-1].x)} ${sy(y0)} L${sx(s.data[0].x)} ${sy(y0)} Z" fill="url(#${id})"/>`;}
+    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w||2}" ${s.dash?`stroke-dasharray="${s.dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img">${g}</svg>`;
+}
+function nice(x){const e=Math.pow(10,Math.floor(Math.log10(x||1))),f=x/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;}
+const legend=(items)=>`<div class="legend">${items.map(([c,l,d])=>`<span><i style="background:${c};${d?'background:repeating-linear-gradient(90deg,'+c+' 0 4px,transparent 4px 7px)':''}"></i>${esc(l)}</span>`).join('')}</div>`;
+const COL={red:'#EC0000',ink:'#ECE7DE',inkL:'#1B232B',sand:'#C8B48F',steel:'#7E97AC',green:'#7FA88A',grey:'#7F8891'};
+
+/* =====================================================================
+   SEÇÕES (formulários)
+   ===================================================================== */
+function head(eb,t,lead){
+  const key=SEC_PDF[current];
+  const tg=key?`<label class="toggle pdf-t" title="Define se esta seção entra no PDF do cliente"><input type="checkbox" data-k="rel.secoes.${key}" data-t="toggle" ${S.rel.secoes[key]?'checked':''}><i></i>Incluir no PDF</label>`:'';
+  return `<div class="sec-head"><div><div class="eyebrow">${eb}</div><h2 class="h2">${t}</h2></div>${tg}</div><p class="lead">${lead}</p>`;
+}
+function listTable(key,cols,addLabel){
+  const arr=get(S,key);
+  return `<table class="rows"><thead><tr>${cols.map(c=>`<th style="${c.w?'width:'+c.w:''}">${c.label}</th>`).join('')}<th style="width:30px"></th></tr></thead><tbody>
+  ${arr.map((_,i)=>`<tr>${cols.map(c=>`<td>${cell(`${key}.${i}.${c.k}`,c.t,c.o||{})}</td>`).join('')}<td><button class="x" data-del="${key}" data-i="${i}" title="Remover">×</button></td></tr>`).join('')}
+  </tbody></table><button class="btn sm add" data-add="${key}">+ ${addLabel}</button>`;
+}
+
+const VIEWS={
+cliente:()=>`${head('01 · Cliente','Quem estamos planejando','Dados pessoais e familiares. Eles alimentam todas as simulações e a capa do relatório.')}
+<div class="grid g2">
+  <div class="card"><h3>Titular</h3><p class="sub">Cônjuge 1</p><div class="fields">
+    ${F('Nome','c1.nome','text',{full:true})}${F('Idade','c1.idade','int',{suf:'anos'})}${F('Estado civil','c1.estadoCivil','select',{opts:['','Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Viúvo(a)']})}
+    ${F('Renda bruta mensal','c1.renda')}${F('Tributação','c1.tributacao','select',{opts:['CLT','Pró-labore','Autônomo / Carnê-leão','PJ (dividendos)','Aposentado','Outro']})}
+    ${F('Profissão','c1.profissao','text',{full:true})}</div></div>
+  <div class="card"><div class="card-head"><div><h3>Cônjuge</h3><p class="sub">Cônjuge 2</p></div>${F('Incluir cônjuge','temC2','toggle')}</div>
+    <div class="fields ${S.temC2?'':'hide'}" id="c2box">
+    ${F('Nome','c2.nome','text',{full:true})}${F('Idade','c2.idade','int',{suf:'anos'})}${F('Estado civil','c2.estadoCivil','select',{opts:['','Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Viúvo(a)']})}
+    ${F('Renda bruta mensal','c2.renda')}${F('Tributação','c2.tributacao','select',{opts:['CLT','Pró-labore','Autônomo / Carnê-leão','PJ (dividendos)','Aposentado','Outro']})}
+    ${F('Profissão','c2.profissao','text',{full:true})}</div>
+    <div class="fields" style="margin-top:14px">${F('Regime de bens','regime','select',{opts:['','Comunhão parcial','Comunhão universal','Separação total','Participação final nos aquestos','Não se aplica'],full:true})}</div>
+  </div>
+  <div class="card span2"><h3>Dependentes</h3><p class="sub">Filhos e demais dependentes financeiros</p>
+    ${listTable('dependentes',[{label:'Nome',k:'nome',t:'text'},{label:'Idade',k:'idade',t:'int',w:'140px',o:{suf:'anos'}}],'Adicionar dependente')}</div>
+</div>`,
+
+patrimonio:()=>`${head('02 · Patrimônio','Onde o cliente está hoje','Carteira de investimentos, bens imobilizados, participações, dívidas, previdência e seguros.')}
+<div class="kpis" id="o-pat"></div>
+<div class="grid g2">
+  <div class="card"><h3>Investimentos</h3><p class="sub">Por instituição</p>${listTable('invest',[{label:'Instituição',k:'inst',t:'text'},{label:'Valor',k:'valor',t:'money',w:'45%'}],'Adicionar instituição')}<div class="total-line"><span>Patrimônio investido</span><b id="t-inv"></b></div></div>
+  <div class="card"><h3>Imobilizado</h3><p class="sub">Imóveis, veículos e outros bens</p>${listTable('imob',[{label:'Item',k:'item',t:'text'},{label:'Valor',k:'valor',t:'money',w:'45%'}],'Adicionar bem')}<div class="total-line"><span>Total imobilizado</span><b id="t-imob"></b></div></div>
+  <div class="card"><h3>Participações societárias</h3><p class="sub">Empresas e quotas</p>${listTable('partic',[{label:'Empresa',k:'empresa',t:'text'},{label:'Valor',k:'valor',t:'money',w:'45%'}],'Adicionar participação')}</div>
+  <div class="card"><h3>Previdência</h3><p class="sub">Fica fora do inventário e tem liquidez rápida para os beneficiários</p><div class="fields">
+    ${F('Saldo acumulado','prev.saldo')}${F('Modelo','prev.modelo','select',{opts:['PGBL','VGBL','PGBL + VGBL','Não possui']})}
+    ${F('Contribuição anual','prev.contribAnual')}${F('Plano da empresa','prev.empresa','toggle')}</div></div>
+  <div class="card span2"><h3>Financiamentos</h3><p class="sub">Dívidas em andamento</p>${listTable('financ',[{label:'Descrição',k:'nome',t:'text'},{label:'Parcela',k:'parcela',t:'money'},{label:'Restantes',k:'rest',t:'int',w:'110px'},{label:'Saldo devedor',k:'saldo',t:'money'},{label:'Taxa a.a.',k:'taxa',t:'pct',w:'110px'},{label:'Tabela',k:'tabela',t:'select',w:'110px',o:{opts:['Price','SAC']}}],'Adicionar financiamento')}</div>
+  <div class="card span2"><h3>Cartas de crédito (consórcio)</h3><p class="sub">Cotas em andamento</p>${listTable('cartas',[{label:'Descrição',k:'nome',t:'text'},{label:'Valor da carta',k:'valor',t:'money'},{label:'Parcela',k:'parcela',t:'money'},{label:'Restantes',k:'rest',t:'int',w:'110px'},{label:'Taxa adm.',k:'taxa',t:'pct',w:'110px'}],'Adicionar carta')}</div>
+  <div class="card span2"><h3>Proteção</h3><p class="sub">Situação atual de seguros e sucessão</p><div class="fields three">
+    ${F('É o pilar financeiro da família','seguro.pilar','toggle')}${F('Possui seguro de vida','seguro.possui','toggle')}${F('Possui testamento','seguro.testamento','toggle')}
+    ${F('Capital segurado','seguro.capital')}${F('Prêmio anual','seguro.premio')}</div></div>
+</div>`,
+
+liberdade:()=>`${head('03 · Objetivo','Liberdade Financeira','Quanto o cliente precisa acumular para viver de renda, e qual aporte mensal leva até lá no prazo desejado. Cálculo em taxa real líquida (descontados inflação e IR).')}
+<div class="grid g3" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+  <div class="card"><h3>Premissas do objetivo</h3><p class="sub">Valores em reais de hoje</p><div class="fields one">
+    ${F('Custo de vida atual (mês)','obj.custoAtual')}${F('Capacidade de aporte (mês)','obj.aporte')}${F('Custo de vida desejado (mês)','obj.custoDesejado')}
+    <div class="fields" style="gap:14px 14px">${F('Prazo','obj.prazo','int',{suf:'anos'})}${F('Expectativa de vida','obj.expectativa','int',{suf:'anos'})}</div>
+    ${F('Perfil de investidor','obj.perfil','select',{opts:PERFIS.map(p=>[p,p+' · '+nf(2).format(n(P().rent[p]))+'% a.a.'])})}
+    ${F('Aporte corrigido pela inflação','obj.aporteInflacao','toggle')}</div>
+    <div class="note soft" id="o-lib-tx" style="font-size:12px"></div></div>
+  <div><div class="kpis" id="o-lib-k" style="grid-template-columns:repeat(2,1fr)"></div>
+    <div class="card"><div class="card-head"><div><h3>Projeção do patrimônio</h3><p class="sub">Acumulação até o prazo, depois consumo do custo de vida desejado</p></div></div><div class="chart" id="o-lib-c"></div><div id="o-lib-l"></div></div></div>
+</div>
+<div class="card" style="margin-top:20px"><h3>Leitura do cenário</h3><div id="o-lib-txt" class="muted" style="color:var(--ink2);margin-top:8px"></div></div>`,
+
+fiscal:()=>`${head('04 · Tributação','Otimização Fiscal com PGBL','Compara a declaração simplificada, a completa atual e a completa com 12% da renda bruta em PGBL. Tabela do IRPF 2026 (ano-calendário 2026, declaração 2027), incluindo o redutor da Lei 15.270/2025.')}
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+  <div class="card"><h3>Informações</h3><p class="sub" id="o-fis-renda"></p><div class="fields one">
+    ${S.temC2?F('Contribuinte','fiscal.quem','select',{opts:[['c1',S.c1.nome||'Cônjuge 1'],['c2',S.c2.nome||'Cônjuge 2']]}):''}
+    ${F('Gastos com saúde (mês)','fiscal.saude')}${F('Quantidade de dependentes','fiscal.dependentes','int')}
+    ${F('Educação própria (mês)','fiscal.educPropria')}${F('Educação dos dependentes (mês)','fiscal.educDep')}
+    ${F('Contribuição atual em PGBL (ano)','fiscal.pgblAtual')}${F('Contribui para o INSS (regime geral)','fiscal.inss','toggle')}</div></div>
+  <div><div class="kpis" id="o-fis-k" style="grid-template-columns:repeat(3,1fr)"></div>
+  <div class="card"><h3>Comparativo da declaração</h3><p class="sub">Valores anuais</p><div class="scroll" id="o-fis-t"></div><div id="o-fis-n"></div></div></div>
+</div>`,
+
+protecao:()=>`${head('05 · Riscos','Proteção & Sucessão','Quanto custaria transmitir o patrimônio hoje, quanto disso já está coberto, e por quanto tempo a carteira sustentaria a família sem novos aportes.')}
+<div class="kpis" id="o-pro-k"></div>
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+  <div class="card"><h3>Custos de inventário</h3><p class="sub">ITCD gaúcho por quinhão + custos sobre o patrimônio total</p><div class="fields">
+    ${F('Estado','risco.uf','select',{opts:[['RS','Rio Grande do Sul'],['Outro','Outro estado']],full:true})}
+    ${S.risco.uf==='RS'?F('Cálculo do ITCD','risco.metodo','select',{opts:[['cheia','Receita Estadual (alíquota da faixa)'],['sucessivas','Faixas sucessivas (LC 227/2026)']],full:true}):F('Alíquota do ITCMD','risco.itcmd','pct',{full:true})}
+    ${F('Meação do cônjuge','risco.meacao','pct',{ph:'auto: '+meacaoAuto()})}${F('Nº de herdeiros','risco.herdeiros','int',{ph:'auto: '+herdeirosAuto()})}
+    ${F('Emolumentos / custas','risco.emol','pct')}${F('Honorários advocatícios','risco.honor','pct')}</div>
+    <div class="note soft" style="font-size:12px" id="o-pro-itcd"></div></div>
+  <div class="card"><h3>Patrimônio e liquidez necessária</h3><p class="sub">Próximos 10 anos, mantendo os aportes</p><div class="chart" id="o-pro-c1"></div>${legend([[COL.ink,'Patrimônio total'],[COL.red,'Liquidez necessária para inventário']])}</div>
+  <div class="card span2" style="grid-column:1/-1"><h3>Cenário de invalidez ou perda de renda</h3><p class="sub">Carteira atual sem novos aportes, custeando o custo de vida atual corrigido pela inflação</p><div class="chart" id="o-pro-c2"></div><div id="o-pro-n"></div></div>
+</div>`,
+
+fluxo:()=>`${head('06 · Renda','Fluxo de Caixa da Carteira','Projeção dos cupons, juros e dividendos que a carteira paga mês a mês, líquidos de IR quando aplicável.')}
+<div class="kpis" id="o-flu-k" style="grid-template-columns:repeat(3,1fr)"></div>
+<div class="card"><h3>Ativos geradores de renda</h3><p class="sub">IPCA+ e prefixados: taxa anual do cupom · CDI+: spread · % CDI: percentual · D/Y: dividend yield anual</p>
+<div class="scroll">${listTable('fluxo',[{label:'Classe',k:'classe',t:'select',w:'130px',o:{opts:['Renda Fixa','FIIs','Ações','Fundos','Outros']}},{label:'Ativo',k:'ativo',t:'text'},{label:'Valor',k:'valor',t:'money',w:'150px'},{label:'Indexador',k:'idx',t:'select',w:'110px',o:{opts:['IPCA+','PRE','CDI+','% CDI','D/Y']}},{label:'Taxa',k:'taxa',t:'pct',w:'100px'},{label:'Pagamento',k:'freq',t:'select',w:'130px',o:{opts:Object.keys(FREQ)}},{label:'IR',k:'ir',t:'select',w:'100px',o:{opts:[['true','Tributado'],['false','Isento']]}}],'Adicionar ativo')}</div></div>
+<div class="card" style="margin-top:20px"><h3>Calendário de recebimentos</h3><p class="sub">Valores líquidos por mês</p><div id="o-flu-b"></div><div class="scroll" id="o-flu-t" style="margin-top:18px"></div></div>`,
+
+aquisicoes:()=>`${head('07 · Aquisições','Planejamento de Aquisições','Compara comprar à vista, financiar ou usar carta de crédito, medindo o efeito de cada caminho sobre a carteira ao longo do tempo.')}
+<div id="aqbox">
+<div class="grid g3">
+  <div class="card"><h3>Aquisição</h3><p class="sub">Bem a ser adquirido</p><div class="fields one">${F('Valor do bem','aq.valor')}${F('Horizonte da simulação','aq.simul','int',{suf:'anos'})}</div></div>
+  <div class="card"><h3>Financiamento</h3><p class="sub">Entrada e condições</p><div class="fields">${F('Entrada','aq.entrada',undefined,{full:true})}${F('Taxa','aq.taxa','pct',{suf:'% a.a.'})}${F('Tabela','aq.tabela','select',{opts:['Price','SAC']})}${F('Nº de parcelas','aq.parcelas','int',{full:true})}</div></div>
+  <div class="card"><h3>Carta de crédito</h3><p class="sub">Consórcio, parcela cheia</p><div class="fields one">${F('Taxa de administração','aq.admCarta','pct')}${F('Prazo','aq.prazoCarta','int',{suf:'meses'})}</div></div>
+</div>
+<div class="kpis" id="o-aq-k" style="margin-top:20px"></div>
+<div class="card"><h3>Carteira de investimentos em cada caminho</h3><p class="sub" id="o-aq-s"></p><div class="chart" id="o-aq-c"></div>${legend([[COL.grey,'Sem aquisição',true],[COL.ink,'Compra à vista'],[COL.red,'Financiamento'],[COL.sand,'Carta de crédito']])}<div id="o-aq-n"></div></div>
+</div>`,
+
+alugar:()=>`${head('08 · Moradia','Alugar × Comprar','Vale mais comprar o imóvel (à vista ou financiado) ou morar de aluguel e investir a diferença? Os dois caminhos desembolsam o mesmo valor por mês: quem gasta menos com moradia investe a diferença.')}
+<div class="grid g3">
+  <div class="card"><h3>Imóvel</h3><p class="sub">Porto Alegre · ITBI de 3%, com 0,5% sobre a parte financiada (habitacional)</p><div class="fields one">
+    ${F('Valor do imóvel','ac.valor')}${F('Entrada','ac.entrada',undefined,{ph:'igual ao valor = compra à vista'})}
+    ${F('Valorização do imóvel','ac.valoriz','pct',{suf:'% a.a.'})}${F('Cartório, escritura e registro','ac.cartorio','pct')}
+    ${F('ITBI reduzido no financiamento','ac.itbiFin','toggle')}</div></div>
+  <div class="card"><h3>Financiamento</h3><p class="sub">Saldo após a entrada</p><div class="fields">
+    ${F('Taxa','ac.taxa','pct',{suf:'% a.a.'})}${F('Tabela','ac.tabela','select',{opts:['SAC','Price']})}
+    ${F('Prazo','ac.prazo','int',{suf:'meses',full:true})}${F('Manutenção do proprietário','ac.manut','pct',{suf:'% a.a.',full:true})}</div></div>
+  <div class="card"><h3>Aluguel</h3><p class="sub">Mesmo padrão de imóvel</p><div class="fields one">
+    ${F('Aluguel (mês)','ac.aluguel')}${F('Reajuste do aluguel','ac.reajAluguel','pct',{suf:'% a.a.'})}${F('Horizonte da comparação','ac.horizonte','int',{suf:'anos'})}</div></div>
+</div>
+<div class="kpis" id="o-ac-k" style="margin-top:20px"></div>
+<div class="card"><h3>Patrimônio em cada caminho</h3><p class="sub" id="o-ac-s"></p><div class="chart" id="o-ac-c"></div>${legend([[COL.red,'Comprar (imóvel − saldo devedor + investimentos)'],[COL.sand,'Alugar e investir']])}<div id="o-ac-n"></div></div>`,
+
+alavancagem:()=>`${head('09 · Consórcio','Alavancagem Financeira','Comprar uma carta de crédito, pagar as parcelas até a contemplação e vender a carta contemplada com ágio. O valor da venda volta para a carteira de investimentos.')}
+<div class="grid g3">
+  <div class="card"><h3>Carta de crédito</h3><p class="sub" id="o-al-p"></p><div class="fields">
+    ${F('Valor da carta','alav.valor',undefined,{full:true})}${F('Taxa de administração','alav.adm','pct')}${F('Prazo','alav.prazo','int',{suf:'meses'})}
+    ${F('Modalidade','alav.modalidade','select',{opts:['Parcela cheia','Meia parcela'],full:true})}</div></div>
+  <div class="card"><h3>Contemplação e venda</h3><p class="sub">Premissas de mercado da operação</p><div class="fields">
+    ${F('Contemplação','alav.contemplacao','int',{suf:'º mês'})}${F('Venda da carta','alav.venda','pct',{suf:'% da carta'})}
+    ${F('IR sobre o ganho','alav.irGanho','pct')}${F('Corrigir carta e parcelas pelo INCC','alav.incc','toggle')}</div></div>
+  <div class="card"><h3>Carteira</h3><p class="sub" id="o-al-c0"></p><div class="fields one">${F('Prazo da simulação','alav.simul','int',{suf:'anos'})}</div></div>
+</div>
+<div class="kpis" id="o-al-k" style="margin-top:20px"></div>
+<div class="grid">
+  <div class="card"><h3>Carteira × carteira alavancada</h3><p class="sub" id="o-al-s"></p><div class="chart" id="o-al-g"></div>${legend([[COL.grey,'Carteira',true],[COL.red,'Carteira alavancada']])}</div>
+  <div class="card"><h3>Lucro potencial</h3><p class="sub">Se a contemplação e a venda ocorrerem no mês</p><div class="scroll" id="o-al-t"></div></div>
+</div>
+<div class="note" id="o-al-n"></div>`,
+
+imovel:()=>`${head('10 · Alocação','Imóvel × Carteira','O mesmo capital aplicado em um imóvel para renda ou em uma carteira de investimentos. Quatro estratégias, valores líquidos de impostos ao final do período.')}
+<div id="imbox">
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+  <div class="card"><h3>Premissas</h3><p class="sub" id="o-im-sub"></p><div class="fields">
+    ${F('Valor do imóvel / capital','imovel.valor',undefined,{full:true})}${F('Aluguel (mês)','imovel.aluguel')}${F('IPTU + condomínio (mês)','imovel.custos')}
+    ${F('IR sobre aluguel','imovel.irModo','select',{opts:[['progressiva','Carnê-leão (tabela 2026)'],['fixa','Alíquota fixa']]})}${S.imovel.irModo==='fixa'?F('Alíquota do IR sobre aluguel','imovel.irAluguel','pct'):''}${F('Valorização (IGP-M)','imovel.igpm','pct',{suf:'% a.a.'})}
+    ${F('IR sobre ganho na venda','imovel.irVenda','pct')}${F('IR sobre rendimentos da carteira','imovel.irCarteira','pct')}
+    ${F('Período','imovel.anos','int',{suf:'anos',full:true})}</div></div>
+  <div><div class="card"><h3>Resultado ao final do período</h3><p class="sub">Patrimônio líquido acumulado</p><div class="bars" id="o-im-b"></div></div>
+  <div class="card" style="margin-top:20px"><h3>Evolução</h3><div class="chart" id="o-im-c"></div>${legend([[COL.grey,'Imóvel — aluguel guardado',true],[COL.sand,'Imóvel — aluguel reinvestido'],[COL.steel,'Carteira — rendimentos sacados',true],[COL.red,'Carteira — rendimentos reinvestidos']])}</div></div>
+</div>
+<div class="card" style="margin-top:20px"><h3>Ano a ano</h3><p class="sub">Valores nominais</p><div class="scroll" id="o-im-t"></div></div></div>`,
+
+relatorio:()=>`${head('11 · Fechamento','Premissas & Relatório','Ajuste as premissas de mercado, escreva as recomendações para o cliente e escolha o que entra no PDF.')}
+<div class="grid g2">
+  <div class="card"><h3>Premissas de mercado</h3><p class="sub">Usadas em todas as projeções</p><div class="fields">
+    ${F('CDI base dos perfis','prem.cdiMedio','pct',{suf:'% a.a.'})}${F('CDI atual (fluxo de caixa)','prem.cdiAtual','pct',{suf:'% a.a.'})}
+    ${F('Inflação (IPCA)','prem.ipca','pct',{suf:'% a.a.'})}${F('INCC','prem.incc','pct',{suf:'% a.a.'})}
+    ${F('IR sobre investimentos','prem.ir','pct',{full:true})}</div>
+    <h3 style="font-size:18px;margin-top:22px">Rentabilidade por perfil</h3><p class="sub">Nominal bruta ao ano</p><div class="fields">
+    ${PERFIS.map(p=>F(p,'prem.rent.'+p,'pct',{suf:'% a.a.'})).join('')}</div>
+    <button class="btn sm" id="b-perfis" style="margin-top:12px">Recalcular perfis: CDI + 1 / 2 / 3 / 3,39%</button></div>
+  <div class="card"><h3>Assessor</h3><p class="sub">Aparece na capa e no rodapé do PDF</p><div class="fields">
+    ${F('Nome','meta.assessor','text')}${F('Cargo','meta.cargo','text')}${F('Contato','meta.contato','text',{ph:'e-mail ou telefone'})}
+    <div class="f"><label>Data do planejamento</label><div class="inp"><input type="date" data-k="meta.data" data-t="text" value="${esc(S.meta.data)}"></div></div></div>
+    <h3 style="font-size:18px;margin-top:22px">Seções do PDF</h3><p class="sub">Também dá para ligar e desligar no topo de cada aba ou ao clicar em Gerar PDF</p><div class="checks">
+    ${PDF_LIST.map(([k,l])=>F(l,'rel.secoes.'+k,'toggle').replace('<label>&nbsp;</label>','')).join('')}</div></div>
+  <div class="card span2"><h3>Recomendações e próximos passos</h3><p class="sub">Texto livre, entra no PDF como página de recomendações</p>
+    <textarea class="ta" data-k="rel.obs" data-t="text" placeholder="Ex.: 1. Aumentar o aporte mensal para R$ ...">${esc(S.rel.obs)}</textarea>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn primary" id="b-pdf2">Gerar PDF do cliente</button></div></div>
+</div>`
+};
+
+/* =====================================================================
+   SAÍDAS (render dos resultados)
+   ===================================================================== */
+function kpi(l,v,e='',hl=false){return `<div class="kpi${hl?' hl':''}"><small>${l}</small><b>${v}</b>${e?`<em>${e}</em>`:''}</div>`;}
+function out(){
+  const sec=current;renderNav();
+  $('#top-name').textContent=familyName();
+  $('#sf-assessor').textContent=S.meta.assessor||'';$('#sf-cargo').textContent=S.meta.cargo||'';
+  if(sec==='patrimonio'){
+    const inv=investido(),im=imobilizado(),dv=dividas(),pv=n(S.prev.saldo);
+    $('#o-pat').innerHTML=kpi('Patrimônio total',brlC(inv+im+pv-dv),'líquido de dívidas',true)+kpi('Investido',brlC(inv),pct((inv)/(inv+im+pv||1),0)+' do total')+kpi('Imobilizado + participações',brlC(im))+kpi('Previdência',brlC(pv),dv?'Dívidas: '+brlC(dv):'');
+    $('#t-inv').textContent=brl(inv);$('#t-imob').textContent=brl(sum(S.imob,'valor'));
+  }
+  if(sec==='liberdade'){
+    const L=calcLiberdade();
+    const okPrazo=L.carteiraPrazo>=L.capPerp;
+    $('#o-lib-k').innerHTML=
+      kpi('Patrimônio para viver de renda',brlC(L.capPerp),'renda perpétua de '+brl(L.custo)+'/mês',true)+
+      kpi('Carteira projetada em '+L.prazo+' anos',brlC(L.carteiraPrazo),'com aporte atual de '+brl(L.aporte)+'/mês')+
+      kpi('Aporte mensal ideal',brl(L.aporteIdeal),L.aporteIdeal>L.aporte?'<span class="neg">faltam '+brl(L.aporteIdeal-L.aporte)+'/mês</span>':'<span class="pos">aporte atual é suficiente</span>')+
+      kpi('Independência no ritmo atual',L.idadeLib?L.idadeLib+' anos':'acima de '+(L.idade+70),L.idadeOk?'idade do titular: '+L.idade:'<span class="neg">informe a idade do titular</span>');
+    $('#o-lib-tx').innerHTML=`Rentabilidade ${pct(L.r)} · Inflação ${pct(L.inf)} · IR ${pct(L.ir,0)}<br>Taxa real líquida: <b style="color:var(--ink)">${pct(L.realLiq)} a.a.</b> (${pct(L.k,3)} a.m.)`;
+    $('#o-lib-c').innerHTML=chart([{data:L.ideal.pts,color:COL.sand,dash:'5 5',w:1.6},{data:L.atual.pts,color:COL.red,area:true,w:2.2}],{xfmt:x=>x,vline:L.idade+L.prazo,vlabel:'meta: '+(L.idade+L.prazo)+' anos',hline:{y:L.capPerp,label:'patrimônio para renda perpétua'}});
+    $('#o-lib-l').innerHTML=legend([[COL.red,'Aporte atual ('+brl(L.aporte)+'/mês)'],[COL.sand,'Aporte ideal ('+brl(L.aporteIdeal)+'/mês)',true]]);
+    $('#o-lib-txt').innerHTML=libText(L);
+  }
+  if(sec==='fiscal'){
+    const R=calcFiscal();
+    $('#o-fis-renda').textContent=R.rm?`Renda bruta de ${brl(R.rm)}/mês · ${brl(R.R)}/ano (com 1/3 de férias)`:'Informe a renda na aba Cliente';
+    $('#o-fis-k').innerHTML=kpi('Aporte ideal em PGBL',brlC(R.lim),'12% da renda bruta · '+brl(R.lim/12)+'/mês',true)+kpi('Economia de IR no ano',brl(R.economia),'vs. melhor modelo atual ('+R.modeloAtual.toLowerCase()+')')+kpi('Retorno imediato do aporte',R.pgblAdicional?pct(R.economia/R.pgblAdicional,1):'—',R.pgblAdicional?'sobre '+brl(R.pgblAdicional)+' adicionais':'já no limite de 12%');
+    $('#o-fis-t').innerHTML=fiscalTable(R);
+    $('#o-fis-n').innerHTML=R.contribuiINSS?'':'<div class="note">A dedução do PGBL exige contribuição ao regime geral (INSS) ou a regime próprio. Sem isso, o benefício fiscal não se aplica.</div>';
+  }
+  if(sec==='protecao'){
+    const R=calcProtecao();
+    $('#o-pro-k').innerHTML=kpi('Custo estimado de sucessão',brlC(R.custo),pct(R.pctC,0)+' de '+brlC(R.total),true)+kpi('Coberto hoje',brlC(R.cobertura),'seguro '+brlC(R.seguro)+' + previdência '+brlC(R.prev))+kpi('Necessidade de proteção',brlC(R.gap),R.gap>0?'<span class="neg">capital segurado adicional sugerido</span>':'<span class="pos">custo coberto</span>')+kpi('Sem aportes, a carteira dura',R.perpetua?'+50 anos':R.dura+' anos','custo de vida de '+brl(R.custoV)+'/mês');
+    const it=R.it;
+    $('#o-pro-itcd').innerHTML=S.risco.uf==='RS'
+      ?`Herança de ${brlC(it.heranca)} (${pct(it.meacao,0)} de meação) em ${it.herd} ${it.herd>1?'quinhões':'quinhão'} de ${brlC(it.quinhao)} · ITCD de <b style="color:var(--ink)">${brl(it.imposto)}</b> (alíquota ${pct(it.aliq,1)}). Faixas: até 2.000 UPF-RS isento, 3%, 4%, 5% e 6% acima de 50.000 UPF-RS (UPF 2026: R$ 28,3264). Previdência não entra.`
+      :`ITCMD de ${brl(it.imposto)} sobre a herança de ${brlC(it.heranca)}. Previdência não entra.`;
+    $('#o-pro-c1').innerHTML=chart([{data:R.proj.map(p=>({x:p.x,y:p.pat})),color:COL.ink,area:true},{data:R.proj.map(p=>({x:p.x,y:p.liq})),color:COL.red,w:2.2}],{xfmt:x=>'ano '+x,xticks:5,h:240});
+    $('#o-pro-c2').innerHTML=chart([{data:R.inval,color:COL.red,area:true}],{xfmt:x=>'ano '+x,h:220});
+    $('#o-pro-n').innerHTML=`<div class="note soft">${R.perpetua?'Os rendimentos da carteira cobrem o custo de vida atual corrigido pela inflação por mais de 50 anos.':`Sem a renda do trabalho, a carteira atual sustenta o padrão de vida por cerca de <b style="color:var(--ink)">${R.dura} anos</b>.`} ${S.seguro.pilar?'Como o titular é o pilar financeiro da família, vale avaliar seguro com cobertura para invalidez e doenças graves.':''}</div>`;
+  }
+  if(sec==='fluxo'){
+    const R=calcFluxo();
+    $('#o-flu-k').innerHTML=kpi('Renda líquida no ano',brl(R.ano),'sobre '+brlC(R.valor)+' alocados',true)+kpi('Média mensal',brl(R.media))+kpi('Yield líquido',pct(R.yieldLiq),'CDI atual: '+pct(n(P().cdiAtual)/100));
+    const mx=Math.max(...R.tot,1);
+    $('#o-flu-b').innerHTML=`<div style="display:grid;grid-template-columns:repeat(12,1fr);gap:8px;align-items:end;height:170px">${R.tot.map((v,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end"><span style="font-size:10.5px;color:var(--ink2)">${v?brlC(v).replace('R$ ',''):''}</span><div style="width:100%;max-width:44px;height:${(v/mx*120).toFixed(0)}px;background:${v>=R.media?COL.red:'#3A444D'}"></div><span style="font-size:11px;color:var(--muted)">${MESES[i]}</span></div>`).join('')}</div>`;
+    $('#o-flu-t').innerHTML=fluxoTable(R);
+  }
+  if(sec==='aquisicoes'){
+    const R=calcAquisicoes();const best=[['À vista',R.finais.vista],['Financiamento',R.finais.fin],['Carta de crédito',R.finais.cons]].reduce((a,b)=>b[1]>a[1]?b:a);
+    $('#o-aq-k').innerHTML=kpi('Melhor caminho para a carteira',best[0],'carteira de '+brlC(best[1])+' em '+R.anos+' anos',true)+kpi('Parcela do financiamento',brl(R.pf1),S.aq.tabela==='SAC'?'1ª parcela · última '+brl(R.pfN):R.np+' parcelas fixas')+kpi('Juros totais do financiamento',brlC(R.jurosFin),'custo total '+brlC(R.totFin+R.E))+kpi('Parcela da carta',brl(R.parcCarta),'custo de adm. '+brlC(R.custoCarta));
+    $('#o-aq-s').textContent=`Carteira atual de ${brlC(investido())}, aporte de ${brl(n(S.obj.aporte))}/mês e rentabilidade ${pct(rentAnual())} a.a. (perfil ${S.obj.perfil.toLowerCase()}).`;
+    $('#o-aq-c').innerHTML=chart([{data:R.series.base,color:COL.grey,dash:'4 5',w:1.4},{data:R.series.vista,color:COL.ink},{data:R.series.fin,color:COL.red,w:2.2},{data:R.series.cons,color:COL.sand}],{xfmt:x=>'ano '+x,xticks:Math.min(R.anos,6)});
+    $('#o-aq-n').innerHTML=(R.semCaixa?'<div class="note">A carteira atual não cobre a compra à vista. O cenário à vista mostra a carteira negativa até ser recomposta pelos aportes.</div>':'')+'<div class="note soft">Na carta de crédito o bem só é recebido na contemplação, que pode ocorrer em qualquer momento do prazo. A simulação não considera correção das parcelas.</div>';
+  }
+  if(sec==='alugar'){
+    const R=calcAlugar();
+    $('#o-ac-k').innerHTML=kpi('Melhor caminho em '+R.anos+' anos',R.vence,'vantagem de '+brlC(R.dif),true)
+      +kpi('Patrimônio comprando',brlC(R.fC),R.fin>0?'1ª parcela '+brl(R.parc1):'compra à vista')
+      +kpi('Patrimônio alugando',brlC(R.fA),'aluguel inicial '+brl(R.aluguel0)+'/mês')
+      +kpi('Custos de compra',brlC(R.custos),'ITBI '+brl(R.itbi)+' + cartório '+brl(R.cart));
+    $('#o-ac-s').textContent=`Investimentos rendendo ${pct(R.rl)} a.a. líquidos (perfil ${S.obj.perfil.toLowerCase()}). Quem aluga começa investindo a entrada e os custos de compra.`;
+    $('#o-ac-c').innerHTML=chart([{data:R.alugar,color:COL.sand,w:2},{data:R.comprar,color:COL.red,w:2.2,area:true}],{xfmt:x=>'ano '+x,xticks:Math.min(R.anos,8),vline:R.virada||null,vlabel:R.virada?'comprar passa a valer mais':''});
+    const msg=R.vence==='Comprar'
+      ?(R.virada?`Comprar passa a compensar a partir do <b style="color:var(--ink)">ano ${R.virada}</b>`:'Comprar compensa desde o início')+` e termina ${brl(R.dif)} à frente em ${R.anos} anos.`
+      :`Em ${R.anos} anos, alugar e investir a diferença deixa o cliente ${brl(R.dif)} à frente. O aluguel equivale a ${pct(R.yieldAluguel)} a.a. do valor do imóvel, abaixo do custo de oportunidade do capital.`;
+    $('#o-ac-n').innerHTML=`<div class="note soft">${msg} ${R.fin>0?`Juros pagos no período: ${brl(R.juros)}${R.saldoFinal>1?`; saldo devedor ao final: ${brl(R.saldoFinal)}`:''}.`:''} IPTU e condomínio ficam fora: são pagos nos dois cenários.</div>`;
+  }
+  if(sec==='alavancagem'){
+    const R=calcAlav();
+    $('#o-al-p').textContent=`${R.meia?'Meia parcela':'Parcela'} de ${brl(R.parc1)}/mês · realocação mensal da carteira`;
+    $('#o-al-c0').textContent=`Carteira atual de ${brlC(investido())}, aporte de ${brl(n(S.obj.aporte))}/mês e ${pct(R.rAnual)} a.a. (perfil ${S.obj.perfil.toLowerCase()}).`;
+    $('#o-al-k').innerHTML=kpi('Ganho na carteira em '+R.anos+' anos',brlC(R.ganhoCarteira),'carteira alavancada '+brlC(R.C),true)
+      +kpi('Pago até a contemplação',brl(R.op.pago),R.m+(R.m>1?' parcelas':' parcela'))
+      +kpi('Recebido na venda',brl(R.op.liq),R.op.ir?'líquido de IR de '+brl(R.op.ir):'sem IR')
+      +kpi('Retorno da operação',pct(R.ret,0),isFinite(R.tir)?'TIR de '+pct(R.tir,0)+' a.a.':'');
+    $('#o-al-s').textContent=`Sem a operação: ${brl(R.B)} · Com a operação: ${brl(R.C)}`;
+    $('#o-al-g').innerHTML=chart([{data:R.sB,color:COL.grey,dash:'4 5',w:1.6},{data:R.sC,color:COL.red,w:2.2}],{xfmt:x=>'ano '+x,h:260,xticks:6});
+    $('#o-al-t').innerHTML=`<table class="data"><thead><tr><th>Contemplação e venda</th><th>Parcelas pagas</th><th>Valor da venda</th><th>IR</th><th>Ganho líquido</th><th>Retorno</th><th>TIR a.a.</th></tr></thead><tbody>${R.tabela.map(t=>`<tr class="${t.mes===R.m?'best':''}"><td>${t.mes}º mês</td><td>${brl(t.pago)}</td><td>${brl(t.venda)}</td><td>${brl(t.ir)}</td><td>${brl(t.liq-t.pago)}</td><td>${pct(t.ret,0)}</td><td>${isFinite(t.tir)&&t.tir<100?pct(t.tir,0):'—'}</td></tr>`).join('')}</tbody></table>`;
+    $('#o-al-n').innerHTML=`O resultado depende de a carta ser contemplada no mês previsto e de haver comprador pelo preço estimado: a contemplação por sorteio é incerta e por lance exige recursos. Quanto mais tarde a contemplação, menor o retorno.`;
+  }
+  if(sec==='imovel'){
+    const R=calcImovel();const mx=Math.max(...R.fin.map(f=>f[1]),1);
+    $('#o-im-sub').textContent=`Rendimento da carteira: ${pct(R.r)} a.a. (perfil ${S.obj.perfil.toLowerCase()}) · yield do aluguel líquido: ${pct(R.yieldImovel)} a.a.`;
+    $('#o-im-b').innerHTML=R.fin.map(([l,v])=>`<div class="bar"><span>${l}</span><div class="track"><div class="fill ${l===R.best[0]?'r':''}" style="width:${(v/mx*100).toFixed(1)}%"></div></div><span class="v">${brlC(v)}</span></div>`).join('');
+    $('#o-im-t').innerHTML=`<table class="data"><thead><tr><th>Ano</th><th>Valor do imóvel</th><th>Aluguel/mês</th><th>Aluguel líquido/mês</th><th>Aluguel investido</th><th>Carteira (reinvestindo)</th><th>Rendimento/mês</th></tr></thead><tbody>${R.rows.map(r=>`<tr><td>${r.ano}</td><td>${brl(r.imv)}</td><td>${brl(r.alug)}</td><td>${brl(r.alLiq)}</td><td>${brl(r.alInv)}</td><td>${brl(r.fundo)}</td><td>${brl(r.divReinv)}</td></tr>`).join('')}</tbody></table>`;
+    $('#o-im-c').innerHTML=chart([{data:R.series.imPts,color:COL.grey,dash:'4 5'},{data:R.series.imRPts,color:COL.sand},{data:R.series.cPts,color:COL.steel,dash:'4 5'},{data:R.series.cRPts,color:COL.red,w:2.2}],{xfmt:x=>'ano '+x,h:240,xticks:5});
+  }
+}
+function libText(L){
+  const p=[];
+  p.push(`Para viver com <b>${brl(L.custo)}/mês</b> sem consumir o principal, o cliente precisa de <b>${brl(L.capPerp)}</b> investidos. Se aceitar consumir o patrimônio até os ${L.exp} anos, o alvo cai para <b>${brl(L.capConsumo)}</b> (aporte de ${brl(L.aporteMin)}/mês).`);
+  if(L.carteiraPrazo>=L.capPerp)p.push(`Mantendo o aporte atual, a carteira chega a <b>${brl(L.carteiraPrazo)}</b> em ${L.prazo} anos, acima do necessário. A meta é atingida aos <b>${L.idadeLib} anos</b>.`);
+  else p.push(`Mantendo o aporte atual, a carteira chega a <b>${brl(L.carteiraPrazo)}</b> em ${L.prazo} anos, o que sustenta uma renda perpétua de cerca de <b>${brl(L.rendaPossivel)}/mês</b>. Para cumprir o prazo, o aporte precisa ir para <b>${brl(L.aporteIdeal)}/mês</b>${L.idadeLib?`; no ritmo atual, a independência vem aos <b>${L.idadeLib} anos</b>`:''}.${L.esgota?` Se o cliente parar de aportar no prazo e passar a retirar o custo desejado, o patrimônio se esgota por volta dos ${L.esgota} anos.`:''}`);
+  return p.map(x=>`<p style="margin:0 0 8px">${x}</p>`).join('');
+}
+function fiscalTable(R,light){
+  const rows=[['Renda bruta anual',R.R,R.R,R.R],['(−) INSS','—',R.inss,R.inss],['(−) Saúde','—',R.saude,R.saude],['(−) Educação',"—",R.educP+R.educD,R.educP+R.educD],['(−) Dependentes','—',R.dep,R.dep],['(−) PGBL','—',R.pgblAtual,R.lim],['(−) Desconto simplificado',R.simplDed,'—','—'],['Base de cálculo',R.s.base,R.comp.base,R.comp12.base]];
+  const c=v=>typeof v==='number'?brl(v):v;
+  const best=Math.min(R.s.ir,R.comp.ir,R.comp12.ir);
+  return `<table class="data"><thead><tr><th></th><th>Simplificada</th><th>Completa atual</th><th>Completa + 12% PGBL</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${r[0]}</td><td>${c(r[1])}</td><td>${c(r[2])}</td><td>${c(r[3])}</td></tr>`).join('')}
+  <tr class="tot best"><td>IR devido no ano</td><td>${brl(R.s.ir)}</td><td>${brl(R.comp.ir)}</td><td>${brl(R.comp12.ir)}</td></tr>
+  <tr><td>Alíquota efetiva</td><td>${pct(R.R?R.s.ir/R.R:0,1)}</td><td>${pct(R.R?R.comp.ir/R.R:0,1)}</td><td>${pct(R.aliqEf,1)}</td></tr></tbody></table>`;
+}
+function fluxoTable(R){
+  if(!R.rows.length)return '<p class="muted">Adicione ativos para ver o calendário.</p>';
+  return `<table class="data"><thead><tr><th>Ativo</th>${MESES.map(m=>`<th>${m}</th>`).join('')}<th>Ano</th></tr></thead><tbody>
+  ${R.rows.map(r=>`<tr><td>${esc(r.ativo||r.classe)}</td>${r.m.map(v=>`<td>${v?NF0.format(v):'·'}</td>`).join('')}<td>${NF0.format(r.m.reduce((a,b)=>a+b,0))}</td></tr>`).join('')}
+  <tr class="tot"><td>Total</td>${R.tot.map(v=>`<td>${NF0.format(v)}</td>`).join('')}<td>${NF0.format(R.ano)}</td></tr></tbody></table>`;
+}
+
+/* =====================================================================
+   RELATÓRIO PDF
+   ===================================================================== */
+function buildReport(){
+  const sec=S.rel.secoes,nome=familyName(),pages=[];let pn=1;
+  const ph=(t)=>`<div class="ph"><span><b>Planejamento Financeiro</b> &nbsp;·&nbsp; ${esc(nome)}</span><span>${esc(t)}</span></div>`;
+  const pf=()=>`<div class="pf"><span>${esc(S.meta.assessor)}${S.meta.cargo?' · '+esc(S.meta.cargo):''}${S.meta.contato?' · '+esc(S.meta.contato):''}</span><span>${today()} · ${++pn}</span></div>`;
+  const kp=(arr,cls='')=>`<div class="kp ${cls}">${arr.map(([l,v,d])=>`<div class="${d?'d':''}"><small>${l}</small><b>${v}</b></div>`).join('')}</div>`;
+  const lg=items=>`<div class="lg">${items.map(([c,l])=>`<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}</div>`;
+  // Capa
+  const c1=S.c1,c2=S.c2;
+  pages.push(`<div class="pg cover"><div class="top-r"><span>Planejamento Financeiro</span><span>Confidencial</span></div>
+  <div><div class="rule"></div><h1>Planejamento<br>Financeiro</h1><div class="cl">${esc(nome)}</div></div>
+  <div class="meta"><div>Preparado por<b>${esc(S.meta.assessor||'')}</b>${esc(S.meta.cargo||'')}</div><div>Data<b>${today()}</b>${esc(S.meta.contato||'')}</div></div></div>`);
+  // Resumo
+  if(sec.resumo){
+    const inv=investido(),im=imobilizado(),pv=n(S.prev.saldo),dv=dividas();
+    const L=calcLiberdade();
+    const perfilRow=(c,l)=>c.nome?`<tr><td>${l}</td><td style="text-align:left">${esc(c.nome)}</td><td>${c.idade?esc(c.idade)+' anos':'—'}</td><td style="text-align:left">${esc(c.profissao||'—')}</td><td>${n(c.renda)?brl(n(c.renda)):'—'}</td></tr>`:'';
+    const items=[...S.invest.filter(x=>n(x.valor)).map(x=>[x.inst||'Investimentos','Investimentos',n(x.valor)]),...S.imob.filter(x=>n(x.valor)).map(x=>[x.item||'Bem','Imobilizado',n(x.valor)]),...S.partic.filter(x=>n(x.valor)).map(x=>[x.empresa||'Participação','Participação',n(x.valor)])];
+    if(pv)items.push(['Previdência '+(S.prev.modelo||''),'Previdência',pv]);
+    S.financ.filter(x=>n(x.saldo)).forEach(x=>items.push([x.nome||'Financiamento','Dívida',-n(x.saldo)]));
+    const tot=inv+im+pv-dv;
+    pages.push(`<div class="pg">${ph('Resumo')}<div class="eb">01 · Ponto de partida</div><h2>Situação atual</h2><p class="ld">Retrato da família e do patrimônio na data deste planejamento.</p>
+    ${kp([['Patrimônio total',brlC(tot),1],['Investido',brlC(inv)],['Imobilizado e participações',brlC(im)],['Previdência',brlC(pv)]])}
+    <h4>Família</h4><table><thead><tr><th></th><th style="text-align:left">Nome</th><th>Idade</th><th style="text-align:left">Profissão</th><th>Renda mensal</th></tr></thead><tbody>${perfilRow(c1,'Titular')}${S.temC2?perfilRow(c2,'Cônjuge'):''}${S.dependentes.filter(d=>d.nome).map(d=>`<tr><td>Dependente</td><td style="text-align:left">${esc(d.nome)}</td><td>${d.idade?esc(d.idade)+' anos':'—'}</td><td style="text-align:left">—</td><td>—</td></tr>`).join('')}</tbody></table>
+    ${S.regime?`<p style="font-size:8.5pt;color:#4F5961;margin:0 0 4mm">Regime de bens: ${esc(S.regime)}</p>`:''}
+    <h4>Composição do patrimônio</h4><table><thead><tr><th>Item</th><th style="text-align:left">Classe</th><th>Valor</th><th>%</th></tr></thead><tbody>${items.map(([a,b,v])=>`<tr><td>${esc(a)}</td><td style="text-align:left">${b}</td><td>${brl(v)}</td><td>${pct(tot?v/tot:0,1)}</td></tr>`).join('')}<tr class="tot"><td>Total líquido</td><td></td><td>${brl(tot)}</td><td>100%</td></tr></tbody></table>
+    <h4>Objetivo</h4>${kp([['Custo de vida atual',brl(n(S.obj.custoAtual))+'/mês'],['Custo de vida desejado',brl(L.custo)+'/mês'],['Prazo',L.prazo+' anos'],['Capacidade de aporte',brl(L.aporte)+'/mês']])}
+    ${pf()}</div>`);
+  }
+  if(sec.liberdade){
+    const L=calcLiberdade();
+    pages.push(`<div class="pg">${ph('Liberdade financeira')}<div class="eb">02 · Objetivo</div><h2>Liberdade Financeira</h2><p class="ld">Patrimônio necessário para manter o padrão de vida desejado apenas com a renda dos investimentos, e o aporte que leva até lá no prazo.</p>
+    ${kp([['Patrimônio para viver de renda',brlC(L.capPerp),1],['Carteira projetada em '+L.prazo+' anos',brlC(L.carteiraPrazo)],['Aporte mensal ideal',brl(L.aporteIdeal)],['Independência no ritmo atual',L.idadeLib?L.idadeLib+' anos':'—']])}
+    <div class="chart">${chart([{data:L.ideal.pts,color:'#B39A6B',dash:'5 5',w:1.6},{data:L.atual.pts,color:COL.red,area:true,w:2.2}],{light:true,h:250,vline:L.idade+L.prazo,vlabel:'meta: '+(L.idade+L.prazo)+' anos',hline:{y:L.capPerp,label:'patrimônio para renda perpétua',color:'#8A7548'}})}</div>
+    ${lg([[COL.red,'Aporte atual ('+brl(L.aporte)+'/mês)'],['#B39A6B','Aporte ideal ('+brl(L.aporteIdeal)+'/mês)']])}
+    <div class="box">${libText(L).replace(/<b>/g,'<b style="color:#1B232B">')}</div>
+    <h4>Premissas</h4><table><tbody><tr><td>Perfil de investidor</td><td>${esc(S.obj.perfil)}</td></tr><tr><td>Rentabilidade nominal bruta</td><td>${pct(L.r)} a.a.</td></tr><tr><td>Inflação</td><td>${pct(L.inf)} a.a.</td></tr><tr><td>IR sobre rendimentos</td><td>${pct(L.ir,0)}</td></tr><tr><td>Taxa real líquida</td><td>${pct(L.realLiq)} a.a.</td></tr><tr><td>Expectativa de vida considerada</td><td>${L.exp} anos</td></tr></tbody></table>
+    ${pf()}</div>`);
+  }
+  if(sec.fiscal&&n((S.fiscal.quem==='c2'&&S.temC2?S.c2:S.c1).renda)){
+    const R=calcFiscal();
+    pages.push(`<div class="pg">${ph('Otimização fiscal')}<div class="eb">03 · Tributação</div><h2>Otimização Fiscal com PGBL</h2><p class="ld">Contribuinte: ${esc(R.nome)}. Comparação entre os modelos de declaração do IRPF, considerando as regras do ano-calendário 2026.</p>
+    ${kp([['Aporte ideal em PGBL no ano',brl(R.lim),1],['Economia de IR no ano',brl(R.economia)],['Retorno imediato do aporte',R.pgblAdicional?pct(R.economia/R.pgblAdicional,1):'—']],'k3')}
+    ${fiscalTable(R).replace('class="data"','')}
+    <div class="box">Contribuindo com <b>${brl(R.lim)}</b> por ano em PGBL (cerca de ${brl(R.lim/12)} por mês), a base de cálculo do imposto cai e o IR devido passa de ${brl(R.atualMelhor)} para <b>${brl(R.comp12.ir)}</b>. O valor deduzido não é isento: é tributado no resgate ou no recebimento da renda, o que permite planejar o momento e a tabela de tributação mais adequados.</div>
+    ${R.contribuiINSS?'':'<div class="box">Atenção: a dedução do PGBL exige contribuição ao INSS ou a regime próprio de previdência.</div>'}
+    ${pf()}</div>`);
+  }
+  if(sec.protecao){
+    const R=calcProtecao();
+    pages.push(`<div class="pg">${ph('Proteção & sucessão')}<div class="eb">04 · Riscos</div><h2>Proteção & Sucessão</h2><p class="ld">Custos de transmissão do patrimônio e capacidade da carteira de sustentar a família sem novos aportes.</p>
+    ${kp([['Custo estimado de sucessão',brlC(R.custo),1],['Coberto hoje',brlC(R.cobertura)],['Necessidade de proteção',brlC(R.gap)],['Sem aportes, a carteira dura',R.perpetua?'+50 anos':R.dura+' anos']])}
+    <div class="two"><div><h4>Custos de inventário</h4><table><tbody><tr><td>${S.risco.uf==='RS'?'ITCD/RS ('+R.it.herd+' × quinhão de '+brlC(R.it.quinhao)+', '+pct(R.it.aliq,1)+')':'ITCMD ('+pct(R.it.aliq,1)+')'}</td><td>${brl(R.it.imposto)}</td></tr><tr><td>Emolumentos e custas (${pct(n(S.risco.emol)/100,1)})</td><td>${brl(R.total*n(S.risco.emol)/100)}</td></tr><tr><td>Honorários advocatícios (${pct(n(S.risco.honor)/100,1)})</td><td>${brl(R.total*n(S.risco.honor)/100)}</td></tr><tr class="tot"><td>Total sobre ${brlC(R.total)}</td><td>${brl(R.custo)}</td></tr></tbody></table>
+      <h4>Proteções existentes</h4><table><tbody><tr><td>Seguro de vida</td><td>${S.seguro.possui?brl(R.seguro):'Não possui'}</td></tr><tr><td>Previdência (fora do inventário)</td><td>${brl(R.prev)}</td></tr><tr><td>Testamento</td><td>${S.seguro.testamento?'Possui':'Não possui'}</td></tr></tbody></table></div>
+      <div><h4>Patrimônio e liquidez necessária</h4><div class="chart">${chart([{data:R.proj.map(p=>({x:p.x,y:p.pat})),color:COL.inkL,area:true},{data:R.proj.map(p=>({x:p.x,y:p.liq})),color:COL.red,w:2.2}],{light:true,w:420,h:230,xfmt:x=>'ano '+x,xticks:5})}</div>${lg([[COL.inkL,'Patrimônio total'],[COL.red,'Liquidez necessária']])}</div></div>
+    <h4>Cenário de invalidez ou perda de renda</h4><div class="chart">${chart([{data:R.inval,color:COL.red,area:true}],{light:true,h:150,xfmt:x=>'ano '+x})}</div>
+    <div class="box">${R.gap>0?`Hoje, um inventário consumiria cerca de <b>${brl(R.custo)}</b> em liquidez. As proteções existentes cobrem ${brl(R.cobertura)}; a diferença de <b>${brl(R.gap)}</b> pode ser endereçada com seguro de vida ou previdência, evitando a venda de bens às pressas.`:`As proteções existentes (${brl(R.cobertura)}) cobrem o custo estimado de sucessão de ${brl(R.custo)}.`} ${R.perpetua?'A carteira atual sustenta o custo de vida mesmo sem novos aportes.':`Sem a renda do trabalho, a carteira sustenta o padrão de vida atual por cerca de ${R.dura} anos.`}</div>
+    ${pf()}</div>`);
+  }
+  if(sec.fluxo&&S.fluxo.length){
+    const R=calcFluxo();const mx=Math.max(...R.tot,1);
+    pages.push(`<div class="pg">${ph('Fluxo de caixa')}<div class="eb">05 · Renda</div><h2>Fluxo de Caixa da Carteira</h2><p class="ld">Renda líquida prevista dos ativos geradores de caixa ao longo de 12 meses.</p>
+    ${kp([['Renda líquida no ano',brl(R.ano),1],['Média mensal',brl(R.media)],['Yield líquido',pct(R.yieldLiq)]],'k3')}
+    <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:2.5mm;align-items:end;height:48mm;margin:4mm 0 6mm">${R.tot.map((v,i)=>`<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:1.5mm"><span style="font-size:6.5pt;color:#4F5961">${v?brlC(v).replace('R$ ',''):''}</span><div style="width:100%;height:${(v/mx*34).toFixed(1)}mm;background:${v>=R.media?COL.red:'#1B232B'}"></div><span style="font-size:7pt;color:#7F8891">${MESES[i]}</span></div>`).join('')}</div>
+    <h4>Ativos</h4><table><thead><tr><th>Ativo</th><th style="text-align:left">Classe</th><th>Valor</th><th style="text-align:left">Indexador</th><th>Taxa</th><th style="text-align:left">Pagamento</th><th>Renda/ano</th></tr></thead><tbody>${R.rows.map(r=>`<tr><td>${esc(r.ativo||'—')}</td><td style="text-align:left">${esc(r.classe)}</td><td>${brl(n(r.valor))}</td><td style="text-align:left">${esc(r.idx)}</td><td>${nf(2).format(n(r.taxa))}%</td><td style="text-align:left">${esc(r.freq)}</td><td>${brl(r.m.reduce((a,b)=>a+b,0))}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td></td><td>${brl(R.valor)}</td><td></td><td></td><td></td><td>${brl(R.ano)}</td></tr></tbody></table>
+    <p style="font-size:7.5pt;color:#7F8891">Títulos IPCA+ consideram apenas o cupom de juros reais; a correção pela inflação incorpora-se ao principal. CDI atual de ${pct(n(P().cdiAtual)/100)} a.a. IR de ${pct(irInv(),0)} sobre rendimentos tributáveis.</p>
+    ${pf()}</div>`);
+  }
+  if(sec.aquisicoes&&n(S.aq.valor)){
+    const R=calcAquisicoes();
+    const rows=[['Compra à vista',brl(R.V),'—','—',R.finais.vista],['Financiamento ('+esc(S.aq.tabela)+')',brl(R.E)+' de entrada',R.np+'× '+brl(R.pf1)+(S.aq.tabela==='SAC'?' (1ª)':''),brl(R.jurosFin),R.finais.fin],['Carta de crédito',`—`,R.nc+'× '+brl(R.parcCarta),brl(R.custoCarta),R.finais.cons]];
+    const best=Math.max(R.finais.vista,R.finais.fin,R.finais.cons);
+    pages.push(`<div class="pg">${ph('Aquisições')}<div class="eb">06 · Aquisições</div><h2>Planejamento de Aquisições</h2><p class="ld">Aquisição de um bem de ${brl(R.V)}: impacto de cada forma de pagamento sobre a carteira de investimentos em ${R.anos} anos.</p>
+    <table><thead><tr><th>Caminho</th><th>Desembolso inicial</th><th>Parcelas</th><th>Juros / taxas</th><th>Carteira em ${R.anos} anos</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r[4]===best?'best':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${brl(r[4])}</td></tr>`).join('')}<tr><td>Referência: sem aquisição</td><td>—</td><td>—</td><td>—</td><td>${brl(R.finais.base)}</td></tr></tbody></table>
+    <div class="chart">${chart([{data:R.series.base,color:'#9AA1A8',dash:'4 5',w:1.4},{data:R.series.vista,color:COL.inkL},{data:R.series.fin,color:COL.red,w:2.2},{data:R.series.cons,color:'#B39A6B'}],{light:true,h:270,xfmt:x=>'ano '+x,xticks:Math.min(R.anos,6)})}</div>
+    ${lg([['#9AA1A8','Sem aquisição'],[COL.inkL,'À vista'],[COL.red,'Financiamento'],['#B39A6B','Carta de crédito']])}
+    <div class="box">Premissas: carteira inicial de ${brl(investido())}, aporte de ${brl(n(S.obj.aporte))}/mês, rentabilidade de ${pct(rentAnual())} a.a., financiamento a ${nf(2).format(n(S.aq.taxa))}% a.a. e taxa de administração da carta de ${nf(2).format(n(S.aq.admCarta))}%. Na carta de crédito, o bem é recebido na contemplação, que pode ocorrer a qualquer momento do prazo.</div>
+    ${pf()}</div>`);
+  }
+  if(sec.alugar&&n(S.ac.valor)&&n(S.ac.aluguel)){
+    const R=calcAlugar();
+    pages.push(`<div class="pg">${ph('Alugar × comprar')}<div class="eb">07 · Moradia</div><h2>Alugar × Comprar</h2><p class="ld">Imóvel de ${brl(R.V)} em Porto Alegre: comprar${R.fin>0?' com financiamento':' à vista'} ou morar de aluguel e investir a diferença, por ${R.anos} anos.</p>
+    ${kp([['Melhor caminho',R.vence,1],['Patrimônio comprando',brlC(R.fC)],['Patrimônio alugando',brlC(R.fA)],['Diferença',brlC(R.dif)]])}
+    <div class="chart">${chart([{data:R.alugar,color:'#B39A6B',w:2},{data:R.comprar,color:COL.red,w:2.2,area:true}],{light:true,h:250,xfmt:x=>'ano '+x,xticks:Math.min(R.anos,8),vline:R.virada||null,vlabel:R.virada?'comprar passa a valer mais':''})}</div>
+    ${lg([[COL.red,'Comprar (imóvel − dívida + investimentos)'],['#B39A6B','Alugar e investir a diferença']])}
+    <div class="two"><div><h4>Comprar</h4><table><tbody><tr><td>Entrada</td><td>${brl(R.E)}</td></tr><tr><td>ITBI Porto Alegre</td><td>${brl(R.itbi)}</td></tr><tr><td>Cartório e registro</td><td>${brl(R.cart)}</td></tr>${R.fin>0?`<tr><td>Financiamento (${esc(S.ac.tabela)}, ${R.np} meses, ${nf(2).format(n(S.ac.taxa))}% a.a.)</td><td>${brl(R.fin)}</td></tr><tr><td>Primeira parcela</td><td>${brl(R.parc1)}</td></tr><tr><td>Juros pagos em ${R.anos} anos</td><td>${brl(R.juros)}</td></tr>`:''}<tr><td>Valorização considerada</td><td>${nf(2).format(n(S.ac.valoriz))}% a.a.</td></tr></tbody></table></div>
+    <div><h4>Alugar</h4><table><tbody><tr><td>Aluguel inicial</td><td>${brl(R.aluguel0)}/mês</td></tr><tr><td>Reajuste</td><td>${nf(2).format(n(S.ac.reajAluguel))}% a.a.</td></tr><tr><td>Aluguel pago em ${R.anos} anos</td><td>${brl(R.aluguelPago)}</td></tr><tr><td>Investido no início</td><td>${brl(R.E+R.custos)}</td></tr><tr><td>Rentabilidade líquida</td><td>${pct(R.rl)} a.a.</td></tr></tbody></table></div></div>
+    <div class="box">${R.vence==='Comprar'?(R.virada?`Comprar passa a compensar a partir do ano ${R.virada}`:'Comprar compensa desde o início')+` e termina ${brl(R.dif)} à frente.`:`Alugar e investir a diferença termina ${brl(R.dif)} à frente.`} Nos dois cenários o desembolso mensal com moradia é o mesmo: quem gasta menos investe a diferença. IPTU e condomínio não entram por serem pagos em ambos os casos.</div>
+    ${pf()}</div>`);
+  }
+  if(sec.alavancagem&&n(S.alav.valor)){
+    const R=calcAlav();
+    pages.push(`<div class="pg">${ph('Alavancagem')}<div class="eb">08 · Consórcio</div><h2>Alavancagem Financeira</h2><p class="ld">Carta de crédito de ${brl(R.V)}: parcelas pagas até a contemplação no ${R.m}º mês e venda da carta contemplada por ${nf(0).format(n(S.alav.venda))}% do seu valor, com o resultado reinvestido na carteira.</p>
+    ${kp([['Ganho na carteira em '+R.anos+' anos',brlC(R.ganhoCarteira),1],['Pago até a contemplação',brl(R.op.pago)],['Recebido na venda (líquido)',brl(R.op.liq)],['Retorno da operação',pct(R.ret,0)]])}
+    <div class="chart">${chart([{data:R.sB,color:'#9AA1A8',dash:'4 5',w:1.6},{data:R.sC,color:COL.red,w:2.2}],{light:true,h:230,xfmt:x=>'ano '+x,xticks:Math.min(R.anos,6)})}</div>
+    ${lg([['#9AA1A8','Carteira ('+brlC(R.B)+')'],[COL.red,'Carteira alavancada ('+brlC(R.C)+')']])}
+    <div class="two"><div><h4>Operação</h4><table><tbody><tr><td>Valor da carta</td><td>${brl(R.V)}</td></tr><tr><td>Taxa de administração</td><td>${nf(2).format(n(S.alav.adm))}%</td></tr><tr><td>Prazo</td><td>${R.np} meses</td></tr><tr><td>${R.meia?'Meia parcela':'Parcela'}</td><td>${brl(R.parc1)}</td></tr><tr><td>Contemplação</td><td>${R.m}º mês</td></tr><tr><td>IR sobre o ganho</td><td>${brl(R.op.ir)}</td></tr></tbody></table></div>
+    <div><h4>Lucro potencial por mês de venda</h4><table><thead><tr><th>Mês</th><th>Pago</th><th>Venda</th><th>Retorno</th></tr></thead><tbody>${R.tabela.map(t=>`<tr class="${t.mes===R.m?'best':''}"><td>${t.mes}º</td><td>${brl(t.pago)}</td><td>${brl(t.venda)}</td><td>${pct(t.ret,0)}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="box">O resultado depende de a carta ser contemplada no mês previsto e de haver comprador pelo preço estimado. A contemplação por sorteio não é garantida, e por lance exige recursos adicionais.</div>
+    ${pf()}</div>`);
+  }
+  if(sec.imovel&&n(S.imovel.valor)){
+    const R=calcImovel();
+    pages.push(`<div class="pg">${ph('Imóvel × carteira')}<div class="eb">09 · Alocação</div><h2>Imóvel × Carteira</h2><p class="ld">O mesmo capital de ${brl(R.V)} aplicado em um imóvel para renda ou em uma carteira de investimentos, por ${R.anos} anos.</p>
+    <table><thead><tr><th>Estratégia</th><th>Patrimônio líquido final</th><th>Multiplicador</th></tr></thead><tbody>${R.fin.map(([l,v])=>`<tr class="${l===R.best[0]?'best':''}"><td>${l}</td><td>${brl(v)}</td><td>${nf(2).format(v/R.V)}×</td></tr>`).join('')}</tbody></table>
+    <div class="chart">${chart([{data:R.series.imPts,color:'#9AA1A8',dash:'4 5'},{data:R.series.imRPts,color:'#B39A6B'},{data:R.series.cPts,color:'#5E7A92',dash:'4 5'},{data:R.series.cRPts,color:COL.red,w:2.2}],{light:true,h:260,xfmt:x=>'ano '+x,xticks:5})}</div>
+    ${lg([['#9AA1A8','Imóvel, aluguel guardado'],['#B39A6B','Imóvel, aluguel reinvestido'],['#5E7A92','Carteira, rendimentos sacados'],[COL.red,'Carteira, rendimentos reinvestidos']])}
+    <div class="box">Premissas: aluguel de ${brl(n(S.imovel.aluguel))}/mês com custos de ${brl(n(S.imovel.custos))}/mês (yield líquido de ${pct(R.yieldImovel)} a.a.), valorização de ${nf(2).format(n(S.imovel.igpm))}% a.a., rentabilidade da carteira de ${pct(R.r)} a.a. Impostos: ${S.imovel.irModo==='fixa'?nf(1).format(n(S.imovel.irAluguel))+'% sobre aluguel':'carnê-leão 2026 sobre o aluguel'}, ${nf(0).format(n(S.imovel.irVenda))}% sobre o ganho na venda e ${nf(0).format(n(S.imovel.irCarteira))}% sobre os rendimentos da carteira. A análise não considera vacância, manutenção e custos de transação.</div>
+    ${pf()}</div>`);
+  }
+  // Recomendações + disclaimer
+  const rec=sec.recomendacoes!==false;
+  pages.push(`<div class="pg">${ph(rec?'Recomendações':'Informações importantes')}<div class="eb">${rec?'Próximos passos':'Avisos'}</div><h2>${rec?'Recomendações':'Informações importantes'}</h2>
+  ${rec?(S.rel.obs.trim()?`<div class="obs">${esc(S.rel.obs)}</div>`:'<p class="ld">—</p>')+`<div class="sig"><div>${esc(S.meta.assessor||'Assessor')}<br>${esc(S.meta.cargo||'')}</div><div>${esc(nome)}</div></div>`:''}
+  <div class="disc">Este material tem caráter exclusivamente informativo e foi elaborado com base nas informações fornecidas pelo cliente e em premissas de mercado sujeitas a alteração. As projeções são simulações e não constituem promessa ou garantia de rentabilidade; rentabilidade passada não é garantia de rentabilidade futura. Os cálculos tributários seguem as regras do IRPF para o ano-calendário 2026 (Lei 15.270/2025) e podem não refletir a situação individual completa do contribuinte, como outras fontes de renda ou a tributação mínima de altas rendas. O ITCD foi estimado pela legislação do Rio Grande do Sul (Lei 8.821/1989, UPF-RS de 2026) e o ITBI pela de Porto Alegre; custos de sucessão são estimativas e variam conforme a estrutura patrimonial e a partilha. Operações de consórcio dependem de contemplação, que não é garantida. Antes de qualquer decisão de investimento, leia os documentos dos produtos e consulte seu assessor.</div>
+  ${pf()}</div>`);
+  let sn=0;$('#report').innerHTML=pages.join('').replace(/<div class="eb">\d\d · /g,()=>`<div class="eb">${String(++sn).padStart(2,'0')} · `);
+}
+/* No link publicado a página roda num frame que bloqueia window.print e downloads diretos:
+   lá o PDF é montado no navegador (html2canvas + jsPDF) e entregue pela capacidade "downloads".
+   Aberto como arquivo local, usa a impressão do navegador (texto vetorial). */
+const inFrame=(()=>{try{return window.top!==window;}catch(e){return true;}})();
+let DL_P=null;
+function downloads(){if(!DL_P)DL_P=(window.claude&&typeof window.claude.use==='function')?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);return DL_P;}
+function loadScript(src){return new Promise((ok,ko)=>{const el=document.createElement('script');el.src=src;el.onload=ok;el.onerror=()=>ko(new Error('Falha ao carregar '+src));document.head.appendChild(el);});}
+const LIB_H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+const LIB_JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+function busy(msg){$('#modal-box').innerHTML=`<div class="busy"><i></i><span id="busy-t">${esc(msg)}</span></div>`;$('#modal').classList.add('on');}
+function info(title,msg){$('#modal-box').innerHTML=`<h3>${esc(title)}</h3><p style="color:var(--ink2);margin:8px 0 0">${msg}</p><div class="acts" style="justify-content:flex-end"><button class="btn primary" data-close>OK</button></div>`;$('#modal').classList.add('on');}
+async function pdfBlob(onProgress){
+  if(!window.html2canvas)await loadScript(LIB_H2C);
+  if(!(window.jspdf&&window.jspdf.jsPDF))await loadScript(LIB_JSPDF);
+  const rep=$('#report');rep.classList.add('render');
+  try{
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+    const pgs=[...rep.querySelectorAll('.pg')];
+    for(let i=0;i<pgs.length;i++){
+      onProgress&&onProgress(i+1,pgs.length);
+      const c=await window.html2canvas(pgs[i],{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,windowWidth:1200});
+      if(i)pdf.addPage();
+      pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297,undefined,'FAST');
+    }
+    pdf.setProperties({title:'Planejamento Financeiro - '+familyName()});
+    return pdf.output('blob');
+  }finally{rep.classList.remove('render');}
+}
+async function gerarPDF(){
+  buildReport();
+  const fname='Planejamento Financeiro - '+familyName().replace(/[\\/:*?"<>|]/g,'')+'.pdf';
+  if(!inFrame){
+    const t=document.title;document.title=fname.replace(/\.pdf$/,'');
+    setTimeout(()=>{window.print();setTimeout(()=>document.title=t,500);},150);return;
+  }
+  const dl=await downloads();
+  if(!dl){info('PDF indisponível aqui','Esta visualização não permite salvar arquivos. Abra o link em um navegador de computador.');return;}
+  busy('Montando o PDF…');
+  let blob;
+  try{blob=await pdfBlob((i,nt)=>{const t=$('#busy-t');if(t)t.textContent=`Montando o PDF… página ${i} de ${nt}`;});}
+  catch(e){info('Não foi possível gerar o PDF',esc(e.message||String(e)));return;}
+  $('#modal').classList.remove('on');
+  try{await dl.save({filename:fname,data:blob});toast('PDF salvo');}
+  catch(e){const c=e&&e.code;if(c==='declined')return;if(c==='rate_limited'){toast('Aguarde um instante e tente de novo');return;}
+    if(c==='host_unavailable'){info('Não foi possível salvar','Este app não salva arquivos. Abra o link em um navegador de computador.');return;}
+    info('Não foi possível salvar',esc((e&&e.message)||'Tente novamente.'));}
+}
+async function salvarJSON(){
+  const name='Planejamento - '+familyName().replace(/[\\/:*?"<>|]/g,'')+'.json',data=JSON.stringify(S,null,2);
+  if(inFrame){const dl=await downloads();if(!dl){info('Salvar indisponível','Esta visualização não permite salvar arquivos.');return;}
+    try{await dl.save({filename:name,data});toast('Planejamento salvo');}catch(e){if(e&&e.code!=='declined')info('Não foi possível salvar',esc((e&&e.message)||''));}return;}
+  const blob=new Blob([data],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Planejamento salvo');
+}
+function confirmNovo(){
+  $('#modal-box').innerHTML=`<h3>Novo planejamento?</h3><p style="color:var(--ink2);margin:8px 0 0">Os dados do cliente atual serão substituídos. Salve antes se quiser guardar.</p><div class="acts" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="b-new-ok">Começar em branco</button></div>`;
+  $('#modal').classList.add('on');
+}
+
+/* =====================================================================
+   NAVEGAÇÃO, EVENTOS, PERSISTÊNCIA
+   ===================================================================== */
+function renderNav(){$('#nav').innerHTML=SECTIONS.map(([k,l],i)=>{const pk=SEC_PDF[k];return `<button data-go="${k}" class="${k===current?'on':''}"><span class="n">${String(i+1).padStart(2,'0')}</span>${l}${pk?`<span class="dot ${S.rel.secoes[pk]?'on':''}" title="${S.rel.secoes[pk]?'Entra no PDF':'Fora do PDF'}"></span>`:''}</button>`}).join('');}
+function hasData(k){const fq=S.fiscal.quem==='c2'&&S.temC2?S.c2:S.c1;return {resumo:true,liberdade:true,fiscal:n(fq.renda)>0,protecao:true,fluxo:S.fluxo.length>0,aquisicoes:n(S.aq.valor)>0,alugar:n(S.ac.valor)>0&&n(S.ac.aluguel)>0,alavancagem:n(S.alav.valor)>0,imovel:n(S.imovel.valor)>0,recomendacoes:true}[k];}
+function openPDF(){
+  $('#modal-box').innerHTML=`<div class="eyebrow">PDF do cliente</div><h3>O que entra no relatório?</h3><p class="sub" style="color:var(--muted);margin:0 0 16px">A capa e os avisos legais entram sempre.</p>
+  ${PDF_LIST.map(([k,l])=>`<div class="row"><label class="toggle"><input type="checkbox" data-k="rel.secoes.${k}" data-t="toggle" ${S.rel.secoes[k]?'checked':''} ${hasData(k)?'':'disabled'}><i></i>${l}</label>${hasData(k)?'':'<small>sem dados</small>'}</div>`).join('')}
+  <div class="acts"><div style="display:flex;gap:8px"><button class="btn sm" data-all="1">Marcar tudo</button><button class="btn sm" data-all="0">Desmarcar</button></div><div style="display:flex;gap:8px"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="b-go">Gerar PDF</button></div></div>`;
+  $('#modal').classList.add('on');
+}
+function closePDF(){$('#modal').classList.remove('on');render();}
+function render(){renderNav();$('#page').innerHTML=`<div class="section on">${VIEWS[current]()}</div>`;out();}
+let saveT;function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}},300);}
+let outT;function schedule(){clearTimeout(outT);outT=setTimeout(out,120);persist();}
+
+document.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');if(go){current=go.dataset.go;render();window.scrollTo({top:0});return;}
+  const add=e.target.closest('[data-add]');if(add){const k=add.dataset.add;const tpl={dependentes:{nome:'',idade:''},invest:{inst:'',valor:''},imob:{item:'',valor:''},partic:{empresa:'',valor:''},financ:{nome:'',parcela:'',rest:'',saldo:'',taxa:'',tabela:'Price'},cartas:{nome:'',valor:'',parcela:'',rest:'',taxa:''},fluxo:{classe:'Renda Fixa',ativo:'',valor:'',idx:'IPCA+',taxa:'',freq:'Mensal',ir:true}}[k];get(S,k).push({...tpl});render();persist();return;}
+  const del=e.target.closest('[data-del]');if(del){get(S,del.dataset.del).splice(+del.dataset.i,1);render();persist();return;}
+  if(e.target.closest('#b-pdf')||e.target.closest('#b-pdf2')){openPDF();return;}
+  if(e.target.closest('#b-go')){$('#modal').classList.remove('on');render();gerarPDF();return;}
+  if(e.target.closest('[data-close]')||e.target.id==='modal'){closePDF();return;}
+  const all=e.target.closest('[data-all]');if(all){PDF_LIST.forEach(([k])=>{if(hasData(k))S.rel.secoes[k]=all.dataset.all==='1';});persist();openPDF();return;}
+  if(e.target.closest('#b-save')){salvarJSON();return;}
+  if(e.target.closest('#b-open')){$('#file').click();return;}
+  if(e.target.closest('#b-new')){confirmNovo();return;}
+  if(e.target.closest('#b-new-ok')){$('#modal').classList.remove('on');const m=S.meta,pr=S.prem;S=blank();S.meta={...m,data:new Date().toISOString().slice(0,10)};S.prem=pr;current='cliente';render();persist();return;}
+  if(e.target.closest('#b-perfis')){const c=n(P().cdiMedio);P().rent.Conservador=+(c+1).toFixed(2);P().rent.Moderado=+(c+2).toFixed(2);P().rent.Sofisticado=+(c+3).toFixed(2);P().rent.Agressivo=+(c+3.39).toFixed(2);render();persist();return;}
+});
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{S=merge(blank(),JSON.parse(r.result));if(n(S.prem.cdiMedio)===9.07&&n(S.prem.cdiAtual)===14.65)S.prem=blank().prem;current='cliente';render();persist();toast('Planejamento aberto');}catch(err){info('Arquivo inválido','Escolha um arquivo .json salvo por este planejamento.');}};r.readAsText(f);e.target.value='';});
+
+function readInput(el){
+  const t=el.dataset.t,k=el.dataset.k;let v;
+  if(t==='toggle')v=el.checked;
+  else if(t==='select'){v=el.value;if(v==='true')v=true;else if(v==='false')v=false;}
+  else if(t==='text')v=el.value;
+  else if(t==='int')v=el.value===''?'':Math.round(n(el.value));
+  else v=el.value===''?'':n(el.value);
+  set(S,k,v);return {t,k};
+}
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.k)return;const {t,k}=readInput(el);
+  if(t==='toggle'||t==='select'){ // campos que mudam a estrutura
+    if(['temC2','obj.perfil','risco.uf','alav.modalidade','imovel.irModo'].includes(k)||k.startsWith('fiscal.quem')){render();persist();return;}
+  }
+  schedule();});
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.k)return;if(el.dataset.t==='toggle'||el.dataset.t==='select'){/* já tratado em input */}});
+document.addEventListener('blur',e=>{const el=e.target;if(!el.dataset||!el.dataset.k)return;const t=el.dataset.t;if(t==='money')el.value=fmtMoneyField(get(S,el.dataset.k));if(t==='pct'||t==='num')el.value=fmtNumField(get(S,el.dataset.k));},true);
+document.addEventListener('focus',e=>{const el=e.target;if(el.dataset&&el.dataset.t==='money'&&el.value){const v=get(S,el.dataset.k);el.value=v===''?'':String(v).replace('.',',');}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('on'))closePDF();});
+window.addEventListener('beforeprint',()=>{if(!$('#report').innerHTML)buildReport();});
+
+render();
+</script>
+</body>
+</html>
