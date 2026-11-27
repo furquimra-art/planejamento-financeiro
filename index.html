@@ -212,8 +212,8 @@ table.data tr.tot td{border-top:1px solid var(--line2);font-weight:500;color:var
 .rp tr.best td{background:#FBF1F1;font-weight:600}
 .rp tr.tot td{border-top:1px solid #1B232B;font-weight:600}
 .rp .two{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
-.rp .pg:not(.cover){background:#F4F1EA}
-.rp .box{border-left:2px solid #EC0000;padding:3mm 5mm;background:#E9E4DA;color:#333C44;margin:3mm 0;font-size:9pt}
+.rp .pg:not(.cover){background:#FCFBF8}
+.rp .box{border-left:2px solid #EC0000;padding:3mm 5mm;background:#F1EEE8;color:#333C44;margin:3mm 0;font-size:9pt}
 .rp .chart svg{width:100%;height:auto}
 .rp .lg{display:flex;gap:6mm;font-size:7.5pt;color:#4F5961;margin-top:2mm}
 .rp .lg i{display:inline-block;width:10px;height:2px;margin-right:2mm;vertical-align:middle}
@@ -1082,7 +1082,7 @@ async function pdfBlob(onProgress){
     const pgs=[...rep.querySelectorAll('.pg')];
     for(let i=0;i<pgs.length;i++){
       onProgress&&onProgress(i+1,pgs.length);
-      const c=await window.html2canvas(pgs[i],{scale:2,backgroundColor:'#F4F1EA',logging:false,useCORS:true,windowWidth:1200});
+      const c=await window.html2canvas(pgs[i],{scale:2,backgroundColor:'#FCFBF8',logging:false,useCORS:true,windowWidth:1200});
       if(i)pdf.addPage();
       pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297,undefined,'FAST');
     }
