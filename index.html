@@ -74,6 +74,8 @@ a{color:inherit}
 .fields.one{grid-template-columns:1fr}
 .fields.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fields{align-items:end}
+.f label.toggle{text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink2);min-height:44px;padding:0;line-height:1.3}
 .f.full{grid-column:1/-1}
 .f label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .inp{position:relative;display:flex;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:2px;transition:border-color .15s}
@@ -84,6 +86,7 @@ a{color:inherit}
 .inp select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .inp select option{background:var(--surface2);color:var(--ink)}
 .inp input[type=number]{-moz-appearance:textfield}
+.inp input[type=date]{color-scheme:dark;min-height:42px}
 textarea.ta{width:100%;min-height:140px;background:var(--surface2);border:1px solid var(--line);border-radius:2px;padding:12px 14px;outline:0;resize:vertical;line-height:1.6}
 textarea.ta:focus{border-color:rgba(236,0,0,.6)}
 .toggle{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;color:var(--ink2);font-size:13px;padding:8px 0}
@@ -209,7 +212,8 @@ table.data tr.tot td{border-top:1px solid var(--line2);font-weight:500;color:var
 .rp tr.best td{background:#FBF1F1;font-weight:600}
 .rp tr.tot td{border-top:1px solid #1B232B;font-weight:600}
 .rp .two{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
-.rp .box{border-left:2px solid #EC0000;padding:3mm 5mm;background:#F7F5F1;color:#333C44;margin:3mm 0;font-size:9pt}
+.rp .pg:not(.cover){background:#F4F1EA}
+.rp .box{border-left:2px solid #EC0000;padding:3mm 5mm;background:#E9E4DA;color:#333C44;margin:3mm 0;font-size:9pt}
 .rp .chart svg{width:100%;height:auto}
 .rp .lg{display:flex;gap:6mm;font-size:7.5pt;color:#4F5961;margin-top:2mm}
 .rp .lg i{display:inline-block;width:10px;height:2px;margin-right:2mm;vertical-align:middle}
@@ -263,9 +267,9 @@ const PERFIS=['Conservador','Moderado','Sofisticado','Agressivo'];
 function blank(){
   return {
     meta:{assessor:'Alfredo Furquim',cargo:'Assessor de Investimentos',contato:'',data:new Date().toISOString().slice(0,10)},
-    c1:{nome:'',estadoCivil:'',idade:'',renda:'',tributacao:'CLT',profissao:''},
+    c1:{nome:'',nascimento:'',estadoCivil:'',idade:'',renda:'',tributacao:'CLT',profissao:''},
     temC2:false,
-    c2:{nome:'',estadoCivil:'',idade:'',renda:'',tributacao:'CLT',profissao:''},
+    c2:{nome:'',nascimento:'',estadoCivil:'',idade:'',renda:'',tributacao:'CLT',profissao:''},
     regime:'',
     dependentes:[],
     obj:{custoAtual:'',aporte:'',custoDesejado:'',prazo:'',perfil:'Moderado',expectativa:85,aporteInflacao:false},
@@ -279,9 +283,9 @@ function blank(){
     fiscal:{quem:'c1',saude:'',dependentes:0,educPropria:'',educDep:'',pgblAtual:'',inss:true},
     risco:{uf:'RS',metodo:'cheia',meacao:'',herdeiros:'',itcmd:4,emol:2,honor:6},
     fluxo:[],
-    aq:{valor:'',entrada:'',taxa:10.58,tabela:'Price',parcelas:200,simul:10,admCarta:22,prazoCarta:180},
+    aq:{valor:'',entrada:'',taxa:10.58,tabela:'Price',parcelas:200,simul:10,admCarta:22,prazoCarta:180,parcelaCarta:'',corrigeCarta:true,corrCarta:4},
     ac:{valor:'',entrada:'',taxa:11.5,tabela:'SAC',prazo:360,aluguel:'',reajAluguel:5,valoriz:5,itbiFin:true,cartorio:1.5,manut:0,horizonte:20},
-    alav:{valor:200000,adm:22,modalidade:'Parcela cheia',prazo:180,contemplacao:12,venda:30,incc:true,irGanho:15,simul:15},
+    alav:{valor:200000,adm:22,modalidade:'Parcela cheia',prazo:180,parcela:'',contemplacao:12,venda:30,rendCarta:4,reajParcela:true,simul:15,pdfModo:'completa',lanceOn:true,lance:30},
     imovel:{valor:'',aluguel:'',custos:'',irModo:'progressiva',irAluguel:27.5,igpm:6.5,irVenda:15,irCarteira:15,anos:15},
     prem:{cdiMedio:13.65,cdiAtual:13.65,ipca:5,incc:7.2,ir:15,rent:{Conservador:14.65,Moderado:15.65,Sofisticado:16.65,Agressivo:17.04}},
     rel:{obs:'',secoes:{resumo:true,liberdade:true,fiscal:true,protecao:true,fluxo:false,aquisicoes:false,alugar:false,alavancagem:false,imovel:false,recomendacoes:true}}
@@ -289,10 +293,10 @@ function blank(){
 }
 function example(){
   const s=blank();
-  Object.assign(s.c1,{nome:'Ricardo Almeida',estadoCivil:'Casado',idade:42,renda:45000,tributacao:'CLT',profissao:'Médico'});
-  s.temC2=true;Object.assign(s.c2,{nome:'Fernanda Almeida',estadoCivil:'Casada',idade:39,renda:22000,tributacao:'CLT',profissao:'Arquiteta'});
+  Object.assign(s.c1,{nome:'Ricardo Almeida',nascimento:'1984-03-15',estadoCivil:'Casado',idade:42,renda:45000,tributacao:'CLT',profissao:'Médico'});
+  s.temC2=true;Object.assign(s.c2,{nome:'Fernanda Almeida',nascimento:'1987-08-22',estadoCivil:'Casada',idade:39,renda:22000,tributacao:'CLT',profissao:'Arquiteta'});
   s.regime='Comunhão parcial';
-  s.dependentes=[{nome:'Lucas',idade:9},{nome:'Marina',idade:6}];
+  s.dependentes=[{nome:'Lucas',nascimento:'2017-05-10',idade:9},{nome:'Marina',nascimento:'2020-02-03',idade:6}];
   Object.assign(s.obj,{custoAtual:28000,aporte:20000,custoDesejado:35000,prazo:15,perfil:'Moderado'});
   s.invest=[{inst:'Instituição principal',valor:1200000},{inst:'Outra instituição',valor:450000}];
   s.imob=[{item:'Residência',valor:1800000},{item:'Casa de praia',valor:900000}];
@@ -308,7 +312,7 @@ function example(){
     {classe:'Renda Fixa',ativo:'CDB pós',valor:300000,idx:'CDI+',taxa:1.2,freq:'Mensal',ir:true},
     {classe:'FIIs',ativo:'Carteira de FIIs',valor:250000,idx:'D/Y',taxa:11,freq:'Mensal',ir:false}
   ];
-  s.aq={valor:1200000,entrada:360000,taxa:10.58,tabela:'SAC',parcelas:240,simul:15,admCarta:22,prazoCarta:200};
+  s.aq={valor:1200000,entrada:360000,taxa:10.58,tabela:'SAC',parcelas:240,simul:15,admCarta:22,prazoCarta:200,parcelaCarta:'',corrigeCarta:true,corrCarta:4};
   s.ac={valor:1500000,entrada:450000,taxa:11.5,tabela:'SAC',prazo:360,aluguel:6500,reajAluguel:5,valoriz:5,itbiFin:true,cartorio:1.5,manut:0,horizonte:20};
   s.imovel={valor:1000000,aluguel:4500,custos:600,irModo:'progressiva',irAluguel:27.5,igpm:5.5,irVenda:15,irCarteira:15,anos:15};
   Object.assign(s.rel.secoes,{alugar:true,alavancagem:true});
@@ -338,6 +342,8 @@ const nf=(d)=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:d,maximumFrac
 const NF0=nf(0),NF2=nf(2);
 const brl=(v,d=0)=>isFinite(v)?(v<0?'− ':'')+'R$ '+(d?NF2:NF0).format(Math.abs(v)):'—';
 function brlC(v){if(!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'− ':'';if(a>=1e9)return s+'R$ '+nf(2).format(a/1e9)+' bi';if(a>=1e6)return s+'R$ '+nf(2).format(a/1e6)+' mi';if(a>=1e4)return s+'R$ '+NF0.format(a/1e3)+' mil';return s+'R$ '+NF0.format(a);}
+function dataBR(v){if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(v))return '—';const [y,m,d]=v.split('-');return `${d}/${m}/${y}`;}
+function idadeDe(v){if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(v))return '';const [y,m,d]=v.split('-').map(Number),h=new Date();let i=h.getFullYear()-y;if(h.getMonth()+1<m||(h.getMonth()+1===m&&h.getDate()<d))i--;return i>=0&&i<130?i:'';}
 const pct=(v,d=2)=>isFinite(v)?nf(d).format(v*100)+'%':'—';
 const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 function set(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks[ks.length-1]]=v;}
@@ -354,7 +360,8 @@ function F(label,key,t='money',o={}){
   const cls='f'+(o.full?' full':'');
   if(t==='toggle')return `<div class="${cls}"><label>&nbsp;</label><label class="toggle"><input type="checkbox" data-k="${key}" data-t="toggle" ${v?'checked':''}><i></i>${label}</label></div>`;
   let ctrl;
-  if(t==='select'){ctrl=`<select data-k="${key}" data-t="select">${o.opts.map(x=>{const [val,lab]=Array.isArray(x)?x:[x,x];return `<option value="${esc(val)}" ${String(v)===String(val)?'selected':''}>${esc(lab)}</option>`}).join('')}</select>`;}
+  if(t==='date'){ctrl=`<input type="date" data-k="${key}" data-t="date" value="${esc(v||'')}" max="${new Date().toISOString().slice(0,10)}">`;}
+  else if(t==='select'){ctrl=`<select data-k="${key}" data-t="select">${o.opts.map(x=>{const [val,lab]=Array.isArray(x)?x:[x,x];return `<option value="${esc(val)}" ${String(v)===String(val)?'selected':''}>${esc(lab)}</option>`}).join('')}</select>`;}
   else{
     const val=t==='money'?fmtMoneyField(v):(t==='pct'||t==='num')?fmtNumField(v):esc(v);
     const mode=(t==='text')?'text':(t==='int')?'numeric':'decimal';
@@ -506,12 +513,16 @@ function calcAquisicoes(){
   const price=saldo>0?(im>0?saldo*im/(1-Math.pow(1+im,-np)):saldo/np):0;
   const pf=(t)=>{if(t>np||saldo<=0)return 0;if(a.tabela==='SAC'){const am=saldo/np;return am+(saldo-am*(t-1))*im;}return price;};
   let totFin=0;for(let t=1;t<=np;t++)totFin+=pf(t);
-  const nc=Math.max(1,Math.round(n(a.prazoCarta))),parcCarta=V*(1+n(a.admCarta)/100)/nc,totCarta=parcCarta*nc;
+  const nc=Math.max(1,Math.round(n(a.prazoCarta))),parcAutoCarta=V*(1+n(a.admCarta)/100)/nc;
+  const manualCarta=n(a.parcelaCarta)>0,baseCarta=manualCarta?n(a.parcelaCarta):parcAutoCarta,cc=a.corrigeCarta?n(a.corrCarta)/100:0;
+  const pc=t=>t>nc?0:baseCarta*Math.pow(1+cc,Math.floor((t-1)/12)); // parcela reajustada a cada 12 meses
+  let totCarta=0;for(let t=1;t<=nc;t++)totCarta+=pc(t);
+  const parcCarta=pc(1),parcCartaUlt=pc(nc);
   let base=inv,vista=inv-V,fin=inv-E,cons=inv;const series={base:[],vista:[],fin:[],cons:[]};
   const push=(t)=>{if(t%12===0){const x=t/12;series.base.push({x,y:base});series.vista.push({x,y:vista});series.fin.push({x,y:fin});series.cons.push({x,y:cons});}};
   push(0);
-  for(let t=1;t<=H;t++){base=base*(1+rm)+ap;vista=vista*(1+rm)+ap;fin=fin*(1+rm)+ap-pf(t);cons=cons*(1+rm)+ap-(t<=nc?parcCarta:0);push(t);}
-  return {V,E,saldo,im,np,price,pf1:pf(1),pfN:pf(np),totFin,jurosFin:totFin-saldo,nc,parcCarta,totCarta,custoCarta:totCarta-V,H,series,
+  for(let t=1;t<=H;t++){base=base*(1+rm)+ap;vista=vista*(1+rm)+ap;fin=fin*(1+rm)+ap-pf(t);cons=cons*(1+rm)+ap-pc(t);push(t);}
+  return {V,E,saldo,im,np,price,pf1:pf(1),pfN:pf(np),totFin,jurosFin:totFin-saldo,nc,parcCarta,parcCartaUlt,parcAutoCarta,manualCarta,cc,totCarta,custoCarta:totCarta-V,H,series,
     finais:{base,vista,fin,cons},semCaixa:inv<V,anos:H/12};
 }
 
@@ -549,24 +560,27 @@ function calcAlugar(){
 }
 function calcAlav(){
   const a=S.alav,V=n(a.valor),adm=n(a.adm)/100,np=Math.max(1,Math.round(n(a.prazo)));
-  const m=Math.min(np,Math.max(1,Math.round(n(a.contemplacao)))),incc=a.incc?n(P().incc)/100:0;
-  const meia=a.modalidade==='Meia parcela',vendaPct=n(a.venda)/100,irG=n(a.irGanho)/100;
+  const m=Math.min(np,Math.max(1,Math.round(n(a.contemplacao)))),rc=n(a.rendCarta)/100;
+  const meia=a.modalidade==='Meia parcela',vendaPct=n(a.venda)/100;
   const rm=Math.pow(1+rentAnual(),1/12)-1,ap=n(S.obj.aporte),inv=investido();
   const H=Math.max(1,Math.round(n(a.simul)))*12;
-  const fat=t=>Math.pow(1+incc,Math.floor((t-1)/12));
-  const parcBase=V*(1+adm)/np;
-  const parc=t=>parcBase*fat(t)*(meia?0.5:1);
+  const fat=t=>Math.pow(1+rc,Math.floor((t-1)/12)); // carta rende/corrige rc ao ano (reajuste a cada 12 meses)
+  const parcAuto=V*(1+adm)/np*(meia?0.5:1);
+  const manual=n(a.parcela)>0,parcBase=manual?n(a.parcela):parcAuto;
+  const parc=t=>parcBase*(a.reajParcela?fat(t):1);
   const pagoAte=k=>{let s=0;for(let t=1;t<=k;t++)s+=parc(t);return s;};
-  const vendaEm=k=>vendaPct*V*fat(k);
-  const liq=k=>{const v=vendaEm(k),p=pagoAte(k),gan=v-p;return {venda:v,pago:p,ganhoBruto:gan,ir:Math.max(0,gan)*irG,liq:v-Math.max(0,gan)*irG};};
+  const lp=a.lanceOn?Math.min(100,Math.max(0,n(a.lance)))/100:0; // lance embutido: venda incide sobre o crédito líquido
+  const vendaEm=k=>vendaPct*V*(1-lp)*fat(k);
+  const liq=k=>{const v=vendaEm(k),p=pagoAte(k);return {venda:v,pago:p,liq:v};}; // sem IR sobre o ganho
   const irr=k=>{const L=liq(k).liq;let lo=-0.99,hi=5;const npv=r=>{let s=0;for(let t=1;t<=k;t++)s-=parc(t)/Math.pow(1+r,t);return s+L/Math.pow(1+r,k);};
     if(npv(hi)>0)return Infinity;for(let i=0;i<120;i++){const mid=(lo+hi)/2;if(npv(mid)>0)lo=mid;else hi=mid;}return Math.pow(1+(lo+hi)/2,12)-1;};
   const op=liq(m);
   let B=inv,C=inv;const sB=[{x:0,y:B}],sC=[{x:0,y:C}];
   for(let t=1;t<=H;t++){B=B*(1+rm)+ap;C=C*(1+rm)+ap-(t<=m?parc(t):0)+(t===m?op.liq:0);if(t%12===0){sB.push({x:t/12,y:B});sC.push({x:t/12,y:C});}}
   const meses=[...new Set([1,2,3,6,9,12,18,24,36,48,60,m])].filter(k=>k<=np).sort((x,y)=>x-y);
+  const tabela24=Array.from({length:Math.min(24,np)},(_,i)=>{const k=i+1,l=liq(k);return {mes:k,pago:l.pago,venda:l.venda,ganho:l.liq-l.pago,ret:l.pago?(l.liq-l.pago)/l.pago:0};});
   const tabela=meses.map(k=>{const l=liq(k);return {mes:k,...l,ret:l.pago?(l.liq-l.pago)/l.pago:0,mult:l.pago?l.venda/l.pago:0,tir:irr(k)};});
-  return {V,np,m,parc1:parc(1),parcBase,meia,op,ret:op.pago?(op.liq-op.pago)/op.pago:0,tir:irr(m),B,C,ganhoCarteira:C-B,sB,sC,tabela,anos:H/12,rm,rAnual:rentAnual(),incc};
+  return {V,np,m,lp,parc1:parc(1),parcBase,parcAuto,manual,rc,meia,op,ret:op.pago?(op.liq-op.pago)/op.pago:0,tir:irr(m),B,C,ganhoCarteira:C-B,sB,sC,tabela,tabela24,anos:H/12,rm,rAnual:rentAnual()};
 }
 
 const TAB_MENSAL=[[2428.80,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]];
@@ -643,18 +657,18 @@ const VIEWS={
 cliente:()=>`${head('01 · Cliente','Quem estamos planejando','Dados pessoais e familiares. Eles alimentam todas as simulações e a capa do relatório.')}
 <div class="grid g2">
   <div class="card"><h3>Titular</h3><p class="sub">Cônjuge 1</p><div class="fields">
-    ${F('Nome','c1.nome','text',{full:true})}${F('Idade','c1.idade','int',{suf:'anos'})}${F('Estado civil','c1.estadoCivil','select',{opts:['','Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Viúvo(a)']})}
-    ${F('Renda bruta mensal','c1.renda')}${F('Tributação','c1.tributacao','select',{opts:['CLT','Pró-labore','Autônomo / Carnê-leão','PJ (dividendos)','Aposentado','Outro']})}
-    ${F('Profissão','c1.profissao','text',{full:true})}</div></div>
+    ${F('Nome','c1.nome','text',{full:true})}${F('Data de nascimento','c1.nascimento','date')}${F('Idade','c1.idade','int',{suf:'anos'})}
+    ${F('Estado civil','c1.estadoCivil','select',{opts:['','Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Viúvo(a)']})}${F('Renda bruta mensal','c1.renda')}
+    ${F('Tributação','c1.tributacao','select',{opts:['CLT','Pró-labore','Autônomo / Carnê-leão','PJ (dividendos)','Aposentado','Outro']})}${F('Profissão','c1.profissao','text')}</div></div>
   <div class="card"><div class="card-head"><div><h3>Cônjuge</h3><p class="sub">Cônjuge 2</p></div>${F('Incluir cônjuge','temC2','toggle')}</div>
     <div class="fields ${S.temC2?'':'hide'}" id="c2box">
-    ${F('Nome','c2.nome','text',{full:true})}${F('Idade','c2.idade','int',{suf:'anos'})}${F('Estado civil','c2.estadoCivil','select',{opts:['','Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Viúvo(a)']})}
-    ${F('Renda bruta mensal','c2.renda')}${F('Tributação','c2.tributacao','select',{opts:['CLT','Pró-labore','Autônomo / Carnê-leão','PJ (dividendos)','Aposentado','Outro']})}
-    ${F('Profissão','c2.profissao','text',{full:true})}</div>
+    ${F('Nome','c2.nome','text',{full:true})}${F('Data de nascimento','c2.nascimento','date')}${F('Idade','c2.idade','int',{suf:'anos'})}
+    ${F('Estado civil','c2.estadoCivil','select',{opts:['','Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Viúvo(a)']})}${F('Renda bruta mensal','c2.renda')}
+    ${F('Tributação','c2.tributacao','select',{opts:['CLT','Pró-labore','Autônomo / Carnê-leão','PJ (dividendos)','Aposentado','Outro']})}${F('Profissão','c2.profissao','text')}</div>
     <div class="fields" style="margin-top:14px">${F('Regime de bens','regime','select',{opts:['','Comunhão parcial','Comunhão universal','Separação total','Participação final nos aquestos','Não se aplica'],full:true})}</div>
   </div>
   <div class="card span2"><h3>Dependentes</h3><p class="sub">Filhos e demais dependentes financeiros</p>
-    ${listTable('dependentes',[{label:'Nome',k:'nome',t:'text'},{label:'Idade',k:'idade',t:'int',w:'140px',o:{suf:'anos'}}],'Adicionar dependente')}</div>
+    ${listTable('dependentes',[{label:'Nome',k:'nome',t:'text'},{label:'Data de nascimento',k:'nascimento',t:'date',w:'200px'},{label:'Idade',k:'idade',t:'int',w:'140px',o:{suf:'anos'}}],'Adicionar dependente')}</div>
 </div>`,
 
 patrimonio:()=>`${head('02 · Patrimônio','Onde o cliente está hoje','Carteira de investimentos, bens imobilizados, participações, dívidas, previdência e seguros.')}
@@ -721,7 +735,9 @@ aquisicoes:()=>`${head('07 · Aquisições','Planejamento de Aquisições','Comp
 <div class="grid g3">
   <div class="card"><h3>Aquisição</h3><p class="sub">Bem a ser adquirido</p><div class="fields one">${F('Valor do bem','aq.valor')}${F('Horizonte da simulação','aq.simul','int',{suf:'anos'})}</div></div>
   <div class="card"><h3>Financiamento</h3><p class="sub">Entrada e condições</p><div class="fields">${F('Entrada','aq.entrada',undefined,{full:true})}${F('Taxa','aq.taxa','pct',{suf:'% a.a.'})}${F('Tabela','aq.tabela','select',{opts:['Price','SAC']})}${F('Nº de parcelas','aq.parcelas','int',{full:true})}</div></div>
-  <div class="card"><h3>Carta de crédito</h3><p class="sub">Consórcio, parcela cheia</p><div class="fields one">${F('Taxa de administração','aq.admCarta','pct')}${F('Prazo','aq.prazoCarta','int',{suf:'meses'})}</div></div>
+  <div class="card"><h3>Carta de crédito</h3><p class="sub">Consórcio</p><div class="fields">${F('Taxa de adm.','aq.admCarta','pct')}${F('Prazo','aq.prazoCarta','int',{suf:'meses'})}
+    ${F('Parcela (mês)','aq.parcelaCarta',undefined,{ph:'automática',full:true})}${F('Corrigir parcelas','aq.corrigeCarta','toggle')}${F('Correção','aq.corrCarta','pct',{suf:'% a.a.'})}</div>
+    <p class="muted" style="font-size:12px;margin:10px 0 0">Parcela em branco: calculada pelo valor do bem, taxa e prazo. A correção é aplicada a cada 12 meses.</p></div>
 </div>
 <div class="kpis" id="o-aq-k" style="margin-top:20px"></div>
 <div class="card"><h3>Carteira de investimentos em cada caminho</h3><p class="sub" id="o-aq-s"></p><div class="chart" id="o-aq-c"></div>${legend([[COL.grey,'Sem aquisição',true],[COL.ink,'Compra à vista'],[COL.red,'Financiamento'],[COL.sand,'Carta de crédito']])}<div id="o-aq-n"></div></div>
@@ -745,12 +761,16 @@ alugar:()=>`${head('08 · Moradia','Alugar × Comprar','Vale mais comprar o imó
 alavancagem:()=>`${head('09 · Consórcio','Alavancagem Financeira','Comprar uma carta de crédito, pagar as parcelas até a contemplação e vender a carta contemplada com ágio. O valor da venda volta para a carteira de investimentos.')}
 <div class="grid g3">
   <div class="card"><h3>Carta de crédito</h3><p class="sub" id="o-al-p"></p><div class="fields">
-    ${F('Valor da carta','alav.valor',undefined,{full:true})}${F('Taxa de administração','alav.adm','pct')}${F('Prazo','alav.prazo','int',{suf:'meses'})}
-    ${F('Modalidade','alav.modalidade','select',{opts:['Parcela cheia','Meia parcela'],full:true})}</div></div>
+    ${F('Valor da carta','alav.valor',undefined,{full:true})}${F('Taxa de adm.','alav.adm','pct')}${F('Prazo','alav.prazo','int',{suf:'meses'})}
+    ${F('Modalidade','alav.modalidade','select',{opts:['Parcela cheia','Meia parcela']})}${F('Parcela (mês)','alav.parcela',undefined,{ph:'automática'})}</div>
+    <p class="muted" style="font-size:12px;margin:10px 0 0">Deixe a parcela em branco para calcular pelo valor da carta, taxa e prazo.</p></div>
   <div class="card"><h3>Contemplação e venda</h3><p class="sub">Premissas de mercado da operação</p><div class="fields">
     ${F('Contemplação','alav.contemplacao','int',{suf:'º mês'})}${F('Venda da carta','alav.venda','pct',{suf:'% da carta'})}
-    ${F('IR sobre o ganho','alav.irGanho','pct')}${F('Corrigir carta e parcelas pelo INCC','alav.incc','toggle')}</div></div>
-  <div class="card"><h3>Carteira</h3><p class="sub" id="o-al-c0"></p><div class="fields one">${F('Prazo da simulação','alav.simul','int',{suf:'anos'})}</div></div>
+    ${F('Rendimento','alav.rendCarta','pct',{suf:'% a.a.'})}${F('Lance','alav.lance','pct',{suf:'% da carta'})}
+    ${F('Reajustar a parcela junto','alav.reajParcela','toggle')}${F('Lance embutido','alav.lanceOn','toggle')}</div>
+    <p class="muted" style="font-size:12px;margin:10px 0 0">Com lance embutido, a venda incide sobre o crédito líquido (carta menos o lance).</p></div>
+  <div class="card"><h3>Carteira</h3><p class="sub" id="o-al-c0"></p><div class="fields one">${F('Prazo da simulação','alav.simul','int',{suf:'anos'})}${F('Versão no PDF','alav.pdfModo','select',{opts:[['completa','Completa'],['cliente','Simulação para o cliente']]})}</div>
+    <p class="muted" style="font-size:12px;margin:10px 0 0">A simulação para o cliente mostra o ganho mês a mês, sem o valor pago até a contemplação.</p></div>
 </div>
 <div class="kpis" id="o-al-k" style="margin-top:20px"></div>
 <div class="grid">
@@ -845,10 +865,11 @@ function out(){
   }
   if(sec==='aquisicoes'){
     const R=calcAquisicoes();const best=[['À vista',R.finais.vista],['Financiamento',R.finais.fin],['Carta de crédito',R.finais.cons]].reduce((a,b)=>b[1]>a[1]?b:a);
-    $('#o-aq-k').innerHTML=kpi('Melhor caminho para a carteira',best[0],'carteira de '+brlC(best[1])+' em '+R.anos+' anos',true)+kpi('Parcela do financiamento',brl(R.pf1),S.aq.tabela==='SAC'?'1ª parcela · última '+brl(R.pfN):R.np+' parcelas fixas')+kpi('Juros totais do financiamento',brlC(R.jurosFin),'custo total '+brlC(R.totFin+R.E))+kpi('Parcela da carta',brl(R.parcCarta),'custo de adm. '+brlC(R.custoCarta));
+    $('#o-aq-k').innerHTML=kpi('Melhor caminho para a carteira',best[0],'carteira de '+brlC(best[1])+' em '+R.anos+' anos',true)+kpi('Parcela do financiamento',brl(R.pf1),S.aq.tabela==='SAC'?'1ª parcela · última '+brl(R.pfN):R.np+' parcelas fixas')+kpi('Juros totais do financiamento',brlC(R.jurosFin),'custo total '+brlC(R.totFin+R.E))+kpi('Parcela da carta',brl(R.parcCarta),R.cc?'corrigida '+nf(2).format(R.cc*100)+'% a.a. · última '+brl(R.parcCartaUlt):'fixa · custo total '+brlC(R.totCarta));
+    {const pi=document.querySelector('[data-k="aq.parcelaCarta"]');if(pi)pi.placeholder='automática: '+NF2.format(R.parcAutoCarta);}
     $('#o-aq-s').textContent=`Carteira atual de ${brlC(investido())}, aporte de ${brl(n(S.obj.aporte))}/mês e rentabilidade ${pct(rentAnual())} a.a. (perfil ${S.obj.perfil.toLowerCase()}).`;
     $('#o-aq-c').innerHTML=chart([{data:R.series.base,color:COL.grey,dash:'4 5',w:1.4},{data:R.series.vista,color:COL.ink},{data:R.series.fin,color:COL.red,w:2.2},{data:R.series.cons,color:COL.sand}],{xfmt:x=>'ano '+x,xticks:Math.min(R.anos,6)});
-    $('#o-aq-n').innerHTML=(R.semCaixa?'<div class="note">A carteira atual não cobre a compra à vista. O cenário à vista mostra a carteira negativa até ser recomposta pelos aportes.</div>':'')+'<div class="note soft">Na carta de crédito o bem só é recebido na contemplação, que pode ocorrer em qualquer momento do prazo. A simulação não considera correção das parcelas.</div>';
+    $('#o-aq-n').innerHTML=(R.semCaixa?'<div class="note">A carteira atual não cobre a compra à vista. O cenário à vista mostra a carteira negativa até ser recomposta pelos aportes.</div>':'')+'<div class="note soft">Na carta de crédito o bem só é recebido na contemplação, que pode ocorrer em qualquer momento do prazo. '+(R.cc?`As parcelas da carta são corrigidas em ${nf(2).format(R.cc*100)}% a.a.; total pago de ${brl(R.totCarta)}.`:'As parcelas da carta estão sem correção.')+'</div>';
   }
   if(sec==='alugar'){
     const R=calcAlugar();
@@ -865,15 +886,16 @@ function out(){
   }
   if(sec==='alavancagem'){
     const R=calcAlav();
-    $('#o-al-p').textContent=`${R.meia?'Meia parcela':'Parcela'} de ${brl(R.parc1)}/mês · realocação mensal da carteira`;
+    $('#o-al-p').textContent=`${R.manual?'Parcela informada':R.meia?'Meia parcela calculada':'Parcela calculada'}: ${brl(R.parc1)}/mês, saindo da carteira até a contemplação`;
+    const pi=document.querySelector('[data-k="alav.parcela"]');if(pi)pi.placeholder='automática: '+NF2.format(R.parcAuto);
     $('#o-al-c0').textContent=`Carteira atual de ${brlC(investido())}, aporte de ${brl(n(S.obj.aporte))}/mês e ${pct(R.rAnual)} a.a. (perfil ${S.obj.perfil.toLowerCase()}).`;
     $('#o-al-k').innerHTML=kpi('Ganho na carteira em '+R.anos+' anos',brlC(R.ganhoCarteira),'carteira alavancada '+brlC(R.C),true)
       +kpi('Pago até a contemplação',brl(R.op.pago),R.m+(R.m>1?' parcelas':' parcela'))
-      +kpi('Recebido na venda',brl(R.op.liq),R.op.ir?'líquido de IR de '+brl(R.op.ir):'sem IR')
-      +kpi('Retorno da operação',pct(R.ret,0),isFinite(R.tir)?'TIR de '+pct(R.tir,0)+' a.a.':'');
+      +kpi('Recebido na venda',brl(R.op.liq),(R.lp?'crédito líquido ':'carta valendo ')+brl(R.V*(1-R.lp)*Math.pow(1+R.rc,Math.floor((R.m-1)/12))))
+      +kpi('Retorno da operação',pct(R.ret,0),isFinite(R.tir)?(R.tir>9.99?'TIR acima de 999% a.a.':'TIR de '+pct(R.tir,0)+' a.a.'):'');
     $('#o-al-s').textContent=`Sem a operação: ${brl(R.B)} · Com a operação: ${brl(R.C)}`;
     $('#o-al-g').innerHTML=chart([{data:R.sB,color:COL.grey,dash:'4 5',w:1.6},{data:R.sC,color:COL.red,w:2.2}],{xfmt:x=>'ano '+x,h:260,xticks:6});
-    $('#o-al-t').innerHTML=`<table class="data"><thead><tr><th>Contemplação e venda</th><th>Parcelas pagas</th><th>Valor da venda</th><th>IR</th><th>Ganho líquido</th><th>Retorno</th><th>TIR a.a.</th></tr></thead><tbody>${R.tabela.map(t=>`<tr class="${t.mes===R.m?'best':''}"><td>${t.mes}º mês</td><td>${brl(t.pago)}</td><td>${brl(t.venda)}</td><td>${brl(t.ir)}</td><td>${brl(t.liq-t.pago)}</td><td>${pct(t.ret,0)}</td><td>${isFinite(t.tir)&&t.tir<100?pct(t.tir,0):'—'}</td></tr>`).join('')}</tbody></table>`;
+    $('#o-al-t').innerHTML=`<table class="data"><thead><tr><th>Contemplação e venda</th><th>Parcelas pagas</th><th>Valor da venda</th><th>Ganho</th><th>Retorno</th><th>TIR a.a.</th></tr></thead><tbody>${R.tabela.map(t=>`<tr class="${t.mes===R.m?'best':''}"><td>${t.mes}º mês</td><td>${brl(t.pago)}</td><td>${brl(t.venda)}</td><td>${brl(t.liq-t.pago)}</td><td>${pct(t.ret,0)}</td><td>${isFinite(t.tir)&&t.tir<100?pct(t.tir,0):'—'}</td></tr>`).join('')}</tbody></table>`;
     $('#o-al-n').innerHTML=`O resultado depende de a carta ser contemplada no mês previsto e de haver comprador pelo preço estimado: a contemplação por sorteio é incerta e por lance exige recursos. Quanto mais tarde a contemplação, menor o retorno.`;
   }
   if(sec==='imovel'){
@@ -925,14 +947,14 @@ function buildReport(){
   if(sec.resumo){
     const inv=investido(),im=imobilizado(),pv=n(S.prev.saldo),dv=dividas();
     const L=calcLiberdade();
-    const perfilRow=(c,l)=>c.nome?`<tr><td>${l}</td><td style="text-align:left">${esc(c.nome)}</td><td>${c.idade?esc(c.idade)+' anos':'—'}</td><td style="text-align:left">${esc(c.profissao||'—')}</td><td>${n(c.renda)?brl(n(c.renda)):'—'}</td></tr>`:'';
+    const perfilRow=(c,l)=>c.nome?`<tr><td>${l}</td><td style="text-align:left">${esc(c.nome)}</td><td>${dataBR(c.nascimento)}</td><td>${c.idade?esc(c.idade)+' anos':'—'}</td><td style="text-align:left">${esc(c.profissao||'—')}</td><td>${n(c.renda)?brl(n(c.renda)):'—'}</td></tr>`:'';
     const items=[...S.invest.filter(x=>n(x.valor)).map(x=>[x.inst||'Investimentos','Investimentos',n(x.valor)]),...S.imob.filter(x=>n(x.valor)).map(x=>[x.item||'Bem','Imobilizado',n(x.valor)]),...S.partic.filter(x=>n(x.valor)).map(x=>[x.empresa||'Participação','Participação',n(x.valor)])];
     if(pv)items.push(['Previdência '+(S.prev.modelo||''),'Previdência',pv]);
     S.financ.filter(x=>n(x.saldo)).forEach(x=>items.push([x.nome||'Financiamento','Dívida',-n(x.saldo)]));
     const tot=inv+im+pv-dv;
     pages.push(`<div class="pg">${ph('Resumo')}<div class="eb">01 · Ponto de partida</div><h2>Situação atual</h2><p class="ld">Retrato da família e do patrimônio na data deste planejamento.</p>
     ${kp([['Patrimônio total',brlC(tot),1],['Investido',brlC(inv)],['Imobilizado e participações',brlC(im)],['Previdência',brlC(pv)]])}
-    <h4>Família</h4><table><thead><tr><th></th><th style="text-align:left">Nome</th><th>Idade</th><th style="text-align:left">Profissão</th><th>Renda mensal</th></tr></thead><tbody>${perfilRow(c1,'Titular')}${S.temC2?perfilRow(c2,'Cônjuge'):''}${S.dependentes.filter(d=>d.nome).map(d=>`<tr><td>Dependente</td><td style="text-align:left">${esc(d.nome)}</td><td>${d.idade?esc(d.idade)+' anos':'—'}</td><td style="text-align:left">—</td><td>—</td></tr>`).join('')}</tbody></table>
+    <h4>Família</h4><table><thead><tr><th></th><th style="text-align:left">Nome</th><th>Nascimento</th><th>Idade</th><th style="text-align:left">Profissão</th><th>Renda mensal</th></tr></thead><tbody>${perfilRow(c1,'Titular')}${S.temC2?perfilRow(c2,'Cônjuge'):''}${S.dependentes.filter(d=>d.nome).map(d=>`<tr><td>Dependente</td><td style="text-align:left">${esc(d.nome)}</td><td>${dataBR(d.nascimento)}</td><td>${d.idade?esc(d.idade)+' anos':'—'}</td><td style="text-align:left">—</td><td>—</td></tr>`).join('')}</tbody></table>
     ${S.regime?`<p style="font-size:8.5pt;color:#4F5961;margin:0 0 4mm">Regime de bens: ${esc(S.regime)}</p>`:''}
     <h4>Composição do patrimônio</h4><table><thead><tr><th>Item</th><th style="text-align:left">Classe</th><th>Valor</th><th>%</th></tr></thead><tbody>${items.map(([a,b,v])=>`<tr><td>${esc(a)}</td><td style="text-align:left">${b}</td><td>${brl(v)}</td><td>${pct(tot?v/tot:0,1)}</td></tr>`).join('')}<tr class="tot"><td>Total líquido</td><td></td><td>${brl(tot)}</td><td>100%</td></tr></tbody></table>
     <h4>Objetivo</h4>${kp([['Custo de vida atual',brl(n(S.obj.custoAtual))+'/mês'],['Custo de vida desejado',brl(L.custo)+'/mês'],['Prazo',L.prazo+' anos'],['Capacidade de aporte',brl(L.aporte)+'/mês']])}
@@ -979,13 +1001,13 @@ function buildReport(){
   }
   if(sec.aquisicoes&&n(S.aq.valor)){
     const R=calcAquisicoes();
-    const rows=[['Compra à vista',brl(R.V),'—','—',R.finais.vista],['Financiamento ('+esc(S.aq.tabela)+')',brl(R.E)+' de entrada',R.np+'× '+brl(R.pf1)+(S.aq.tabela==='SAC'?' (1ª)':''),brl(R.jurosFin),R.finais.fin],['Carta de crédito',`—`,R.nc+'× '+brl(R.parcCarta),brl(R.custoCarta),R.finais.cons]];
+    const rows=[['Compra à vista',brl(R.V),'—','—',R.finais.vista],['Financiamento ('+esc(S.aq.tabela)+')',brl(R.E)+' de entrada',R.np+'× '+brl(R.pf1)+(S.aq.tabela==='SAC'?' (1ª)':''),brl(R.jurosFin),R.finais.fin],['Carta de crédito',`—`,R.nc+'× '+brl(R.parcCarta)+(R.cc?' (1ª)':''),brl(R.custoCarta),R.finais.cons]];
     const best=Math.max(R.finais.vista,R.finais.fin,R.finais.cons);
     pages.push(`<div class="pg">${ph('Aquisições')}<div class="eb">06 · Aquisições</div><h2>Planejamento de Aquisições</h2><p class="ld">Aquisição de um bem de ${brl(R.V)}: impacto de cada forma de pagamento sobre a carteira de investimentos em ${R.anos} anos.</p>
-    <table><thead><tr><th>Caminho</th><th>Desembolso inicial</th><th>Parcelas</th><th>Juros / taxas</th><th>Carteira em ${R.anos} anos</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r[4]===best?'best':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${brl(r[4])}</td></tr>`).join('')}<tr><td>Referência: sem aquisição</td><td>—</td><td>—</td><td>—</td><td>${brl(R.finais.base)}</td></tr></tbody></table>
+    <table><thead><tr><th>Caminho</th><th>Desembolso inicial</th><th>Parcelas</th><th>Custo financeiro</th><th>Carteira em ${R.anos} anos</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r[4]===best?'best':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${brl(r[4])}</td></tr>`).join('')}<tr><td>Referência: sem aquisição</td><td>—</td><td>—</td><td>—</td><td>${brl(R.finais.base)}</td></tr></tbody></table>
     <div class="chart">${chart([{data:R.series.base,color:'#9AA1A8',dash:'4 5',w:1.4},{data:R.series.vista,color:COL.inkL},{data:R.series.fin,color:COL.red,w:2.2},{data:R.series.cons,color:'#B39A6B'}],{light:true,h:270,xfmt:x=>'ano '+x,xticks:Math.min(R.anos,6)})}</div>
     ${lg([['#9AA1A8','Sem aquisição'],[COL.inkL,'À vista'],[COL.red,'Financiamento'],['#B39A6B','Carta de crédito']])}
-    <div class="box">Premissas: carteira inicial de ${brl(investido())}, aporte de ${brl(n(S.obj.aporte))}/mês, rentabilidade de ${pct(rentAnual())} a.a., financiamento a ${nf(2).format(n(S.aq.taxa))}% a.a. e taxa de administração da carta de ${nf(2).format(n(S.aq.admCarta))}%. Na carta de crédito, o bem é recebido na contemplação, que pode ocorrer a qualquer momento do prazo.</div>
+    <div class="box">Premissas: carteira inicial de ${brl(investido())}, aporte de ${brl(n(S.obj.aporte))}/mês, rentabilidade de ${pct(rentAnual())} a.a., financiamento a ${nf(2).format(n(S.aq.taxa))}% a.a. e taxa de administração da carta de ${nf(2).format(n(S.aq.admCarta))}%${R.cc?`, com parcelas corrigidas em ${nf(2).format(R.cc*100)}% a.a.`:''}. Na carta de crédito, o bem é recebido na contemplação, que pode ocorrer a qualquer momento do prazo.</div>
     ${pf()}</div>`);
   }
   if(sec.alugar&&n(S.ac.valor)&&n(S.ac.aluguel)){
@@ -999,13 +1021,25 @@ function buildReport(){
     <div class="box">${R.vence==='Comprar'?(R.virada?`Comprar passa a compensar a partir do ano ${R.virada}`:'Comprar compensa desde o início')+` e termina ${brl(R.dif)} à frente.`:`Alugar e investir a diferença termina ${brl(R.dif)} à frente.`} Nos dois cenários o desembolso mensal com moradia é o mesmo: quem gasta menos investe a diferença. IPTU e condomínio não entram por serem pagos em ambos os casos.</div>
     ${pf()}</div>`);
   }
-  if(sec.alavancagem&&n(S.alav.valor)){
+  if(sec.alavancagem&&n(S.alav.valor)&&S.alav.pdfModo==='cliente'){
     const R=calcAlav();
-    pages.push(`<div class="pg">${ph('Alavancagem')}<div class="eb">08 · Consórcio</div><h2>Alavancagem Financeira</h2><p class="ld">Carta de crédito de ${brl(R.V)}: parcelas pagas até a contemplação no ${R.m}º mês e venda da carta contemplada por ${nf(0).format(n(S.alav.venda))}% do seu valor, com o resultado reinvestido na carteira.</p>
-    ${kp([['Ganho na carteira em '+R.anos+' anos',brlC(R.ganhoCarteira),1],['Pago até a contemplação',brl(R.op.pago)],['Recebido na venda (líquido)',brl(R.op.liq)],['Retorno da operação',pct(R.ret,0)]])}
-    <div class="chart">${chart([{data:R.sB,color:'#9AA1A8',dash:'4 5',w:1.6},{data:R.sC,color:COL.red,w:2.2}],{light:true,h:230,xfmt:x=>'ano '+x,xticks:Math.min(R.anos,6)})}</div>
+    pages.push(`<div class="pg">${ph('Alavancagem')}<div class="eb">08 · Consórcio</div><h2>Alavancagem Financeira</h2><p class="ld">Simulação do ganho com uma carta de crédito de ${brl(R.V)}${R.lp?`, contemplada com lance embutido de ${nf(0).format(R.lp*100)}% e vendida por ${nf(0).format(n(S.alav.venda))}% do crédito líquido`:`, contemplada e vendida por ${nf(0).format(n(S.alav.venda))}% do seu valor`}, conforme o mês em que ocorrer a contemplação.</p>
+    <div style="display:grid;grid-template-columns:0.85fr 1.15fr;gap:9mm">
+      <div><h4 style="margin-top:0">Dados da carta</h4><table><tbody><tr><td>Valor da carta</td><td>${brl(R.V)}</td></tr><tr><td>Taxa de administração</td><td>${nf(2).format(n(S.alav.adm))}%</td></tr><tr><td>Prazo</td><td>${R.np} meses</td></tr><tr><td>Modalidade</td><td>${R.manual?'Parcela informada':esc(S.alav.modalidade)}</td></tr><tr><td>Parcela mensal${S.alav.reajParcela&&R.rc?' (1º ano)':''}</td><td>${brl(R.parc1)}</td></tr></tbody></table>
+        <h4>Dados da operação</h4><table><tbody>${R.lp?`<tr><td>Lance embutido</td><td>${nf(0).format(R.lp*100)}% da carta</td></tr><tr><td>Crédito líquido</td><td>${brl(R.V*(1-R.lp))}</td></tr>`:''}<tr><td>Venda da carta</td><td>${nf(0).format(n(S.alav.venda))}% ${R.lp?'do crédito líquido':'do valor'}</td></tr><tr><td>Rendimento da carta</td><td>${nf(2).format(R.rc*100)}% a.a.</td></tr><tr><td>Reajuste da parcela</td><td>${S.alav.reajParcela&&R.rc?nf(2).format(R.rc*100)+'% a.a.':'Sem reajuste'}</td></tr></tbody></table>
+        <div class="box" style="margin-top:6mm">Ganho é o valor recebido na venda da carta descontadas as parcelas pagas até a contemplação; o retorno é esse ganho em relação ao total das parcelas.</div>
+</div>
+      <div><h4 style="margin-top:0">Lucro potencial mês a mês</h4><table><thead><tr><th>Contemplação</th><th>Valor pago</th><th>Valor da venda</th><th>Ganho</th><th>Retorno</th></tr></thead><tbody>${R.tabela24.map(t=>`<tr><td>${t.mes}º mês</td><td>${brl(t.pago)}</td><td>${brl(t.venda)}</td><td>${brl(t.ganho)}</td><td>${pct(t.ret,0)}</td></tr>`).join('')}</tbody></table></div>
+    </div>
+    ${pf()}</div>`);
+  }
+  if(sec.alavancagem&&n(S.alav.valor)&&S.alav.pdfModo!=='cliente'){
+    const R=calcAlav();
+    pages.push(`<div class="pg">${ph('Alavancagem')}<div class="eb">08 · Consórcio</div><h2>Alavancagem Financeira</h2><p class="ld">Carta de crédito de ${brl(R.V)}: parcelas pagas até a contemplação no ${R.m}º mês e venda da carta contemplada por ${nf(0).format(n(S.alav.venda))}% ${R.lp?`do crédito líquido (lance embutido de ${nf(0).format(R.lp*100)}%)`:'do seu valor'}, com o resultado reinvestido na carteira.</p>
+    ${kp([['Ganho na carteira em '+R.anos+' anos',brlC(R.ganhoCarteira),1],['Pago até a contemplação',brl(R.op.pago)],['Recebido na venda',brl(R.op.liq)],['Retorno da operação',pct(R.ret,0)]])}
+    <div class="chart">${chart([{data:R.sB,color:'#9AA1A8',dash:'4 5',w:1.6},{data:R.sC,color:COL.red,w:2.2}],{light:true,h:200,xfmt:x=>'ano '+x,xticks:Math.min(R.anos,6)})}</div>
     ${lg([['#9AA1A8','Carteira ('+brlC(R.B)+')'],[COL.red,'Carteira alavancada ('+brlC(R.C)+')']])}
-    <div class="two"><div><h4>Operação</h4><table><tbody><tr><td>Valor da carta</td><td>${brl(R.V)}</td></tr><tr><td>Taxa de administração</td><td>${nf(2).format(n(S.alav.adm))}%</td></tr><tr><td>Prazo</td><td>${R.np} meses</td></tr><tr><td>${R.meia?'Meia parcela':'Parcela'}</td><td>${brl(R.parc1)}</td></tr><tr><td>Contemplação</td><td>${R.m}º mês</td></tr><tr><td>IR sobre o ganho</td><td>${brl(R.op.ir)}</td></tr></tbody></table></div>
+    <div class="two"><div><h4>Operação</h4><table><tbody><tr><td>Valor da carta</td><td>${brl(R.V)}</td></tr><tr><td>Taxa de administração</td><td>${nf(2).format(n(S.alav.adm))}%</td></tr><tr><td>Prazo</td><td>${R.np} meses</td></tr><tr><td>${R.meia?'Meia parcela':'Parcela'}</td><td>${brl(R.parc1)}</td></tr><tr><td>Contemplação</td><td>${R.m}º mês</td></tr>${R.lp?`<tr><td>Lance embutido</td><td>${nf(0).format(R.lp*100)}% da carta</td></tr>`:''}<tr><td>Rendimento da carta</td><td>${nf(2).format(R.rc*100)}% a.a.</td></tr></tbody></table></div>
     <div><h4>Lucro potencial por mês de venda</h4><table><thead><tr><th>Mês</th><th>Pago</th><th>Venda</th><th>Retorno</th></tr></thead><tbody>${R.tabela.map(t=>`<tr class="${t.mes===R.m?'best':''}"><td>${t.mes}º</td><td>${brl(t.pago)}</td><td>${brl(t.venda)}</td><td>${pct(t.ret,0)}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="box">O resultado depende de a carta ser contemplada no mês previsto e de haver comprador pelo preço estimado. A contemplação por sorteio não é garantida, e por lance exige recursos adicionais.</div>
     ${pf()}</div>`);
@@ -1023,7 +1057,7 @@ function buildReport(){
   const rec=sec.recomendacoes!==false;
   pages.push(`<div class="pg">${ph(rec?'Recomendações':'Informações importantes')}<div class="eb">${rec?'Próximos passos':'Avisos'}</div><h2>${rec?'Recomendações':'Informações importantes'}</h2>
   ${rec?(S.rel.obs.trim()?`<div class="obs">${esc(S.rel.obs)}</div>`:'<p class="ld">—</p>')+`<div class="sig"><div>${esc(S.meta.assessor||'Assessor')}<br>${esc(S.meta.cargo||'')}</div><div>${esc(nome)}</div></div>`:''}
-  <div class="disc">Este material tem caráter exclusivamente informativo e foi elaborado com base nas informações fornecidas pelo cliente e em premissas de mercado sujeitas a alteração. As projeções são simulações e não constituem promessa ou garantia de rentabilidade; rentabilidade passada não é garantia de rentabilidade futura. Os cálculos tributários seguem as regras do IRPF para o ano-calendário 2026 (Lei 15.270/2025) e podem não refletir a situação individual completa do contribuinte, como outras fontes de renda ou a tributação mínima de altas rendas. O ITCD foi estimado pela legislação do Rio Grande do Sul (Lei 8.821/1989, UPF-RS de 2026) e o ITBI pela de Porto Alegre; custos de sucessão são estimativas e variam conforme a estrutura patrimonial e a partilha. Operações de consórcio dependem de contemplação, que não é garantida. Antes de qualquer decisão de investimento, leia os documentos dos produtos e consulte seu assessor.</div>
+  <div class="disc">Este material tem caráter exclusivamente informativo e foi elaborado com base nas informações fornecidas pelo cliente e em premissas de mercado sujeitas a alteração. As projeções são simulações e não constituem promessa ou garantia de rentabilidade; rentabilidade passada não é garantia de rentabilidade futura. Os cálculos tributários seguem as regras do IRPF para o ano-calendário 2026 (Lei 15.270/2025) e podem não refletir a situação individual completa do contribuinte, como outras fontes de renda ou a tributação mínima de altas rendas. O ITCD foi estimado pela legislação do Rio Grande do Sul (Lei 8.821/1989, UPF-RS de 2026) e o ITBI pela de Porto Alegre; custos de sucessão são estimativas e variam conforme a estrutura patrimonial e a partilha. Operações de consórcio dependem de contemplação, que não é garantida, e do preço obtido na venda da carta. Antes de qualquer decisão de investimento, leia os documentos dos produtos e consulte seu assessor.</div>
   ${pf()}</div>`);
   let sn=0;$('#report').innerHTML=pages.join('').replace(/<div class="eb">\d\d · /g,()=>`<div class="eb">${String(++sn).padStart(2,'0')} · `);
 }
@@ -1048,7 +1082,7 @@ async function pdfBlob(onProgress){
     const pgs=[...rep.querySelectorAll('.pg')];
     for(let i=0;i<pgs.length;i++){
       onProgress&&onProgress(i+1,pgs.length);
-      const c=await window.html2canvas(pgs[i],{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,windowWidth:1200});
+      const c=await window.html2canvas(pgs[i],{scale:2,backgroundColor:'#F4F1EA',logging:false,useCORS:true,windowWidth:1200});
       if(i)pdf.addPage();
       pdf.addImage(c.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297,undefined,'FAST');
     }
@@ -1104,7 +1138,7 @@ let outT;function schedule(){clearTimeout(outT);outT=setTimeout(out,120);persist
 
 document.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go){current=go.dataset.go;render();window.scrollTo({top:0});return;}
-  const add=e.target.closest('[data-add]');if(add){const k=add.dataset.add;const tpl={dependentes:{nome:'',idade:''},invest:{inst:'',valor:''},imob:{item:'',valor:''},partic:{empresa:'',valor:''},financ:{nome:'',parcela:'',rest:'',saldo:'',taxa:'',tabela:'Price'},cartas:{nome:'',valor:'',parcela:'',rest:'',taxa:''},fluxo:{classe:'Renda Fixa',ativo:'',valor:'',idx:'IPCA+',taxa:'',freq:'Mensal',ir:true}}[k];get(S,k).push({...tpl});render();persist();return;}
+  const add=e.target.closest('[data-add]');if(add){const k=add.dataset.add;const tpl={dependentes:{nome:'',nascimento:'',idade:''},invest:{inst:'',valor:''},imob:{item:'',valor:''},partic:{empresa:'',valor:''},financ:{nome:'',parcela:'',rest:'',saldo:'',taxa:'',tabela:'Price'},cartas:{nome:'',valor:'',parcela:'',rest:'',taxa:''},fluxo:{classe:'Renda Fixa',ativo:'',valor:'',idx:'IPCA+',taxa:'',freq:'Mensal',ir:true}}[k];get(S,k).push({...tpl});render();persist();return;}
   const del=e.target.closest('[data-del]');if(del){get(S,del.dataset.del).splice(+del.dataset.i,1);render();persist();return;}
   if(e.target.closest('#b-pdf')||e.target.closest('#b-pdf2')){openPDF();return;}
   if(e.target.closest('#b-go')){$('#modal').classList.remove('on');render();gerarPDF();return;}
@@ -1122,12 +1156,13 @@ function readInput(el){
   const t=el.dataset.t,k=el.dataset.k;let v;
   if(t==='toggle')v=el.checked;
   else if(t==='select'){v=el.value;if(v==='true')v=true;else if(v==='false')v=false;}
-  else if(t==='text')v=el.value;
+  else if(t==='text'||t==='date')v=el.value;
   else if(t==='int')v=el.value===''?'':Math.round(n(el.value));
   else v=el.value===''?'':n(el.value);
   set(S,k,v);return {t,k};
 }
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.k)return;const {t,k}=readInput(el);
+  if(t==='date'&&/\.nascimento$/.test(k)){const age=idadeDe(get(S,k));if(age!==''){const ik=k.replace(/nascimento$/,'idade');set(S,ik,age);const ie=document.querySelector(`[data-k="${ik}"]`);if(ie)ie.value=age;}schedule();return;}
   if(t==='toggle'||t==='select'){ // campos que mudam a estrutura
     if(['temC2','obj.perfil','risco.uf','alav.modalidade','imovel.irModo'].includes(k)||k.startsWith('fiscal.quem')){render();persist();return;}
   }
