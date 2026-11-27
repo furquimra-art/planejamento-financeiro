@@ -1064,6 +1064,7 @@ function buildReport(){
 /* No link publicado a página roda num frame que bloqueia window.print e downloads diretos:
    lá o PDF é montado no navegador (html2canvas + jsPDF) e entregue pela capacidade "downloads".
    Aberto como arquivo local, usa a impressão do navegador (texto vetorial). */
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const inFrame=(()=>{try{return window.top!==window;}catch(e){return true;}})();
 let DL_P=null;
 function downloads(){if(!DL_P)DL_P=(window.claude&&typeof window.claude.use==='function')?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);return DL_P;}
@@ -1093,6 +1094,15 @@ async function pdfBlob(onProgress){
 async function gerarPDF(){
   buildReport();
   const fname='Planejamento Financeiro - '+familyName().replace(/[\\/:*?"<>|]/g,'')+'.pdf';
+  if(!inFrame&&isIOS){ // iPad/iPhone: a impressão do Safari distorce gráficos e paginação; monta o PDF no navegador e baixa
+    busy('Montando o PDF…');
+    let blob;
+    try{blob=await pdfBlob((i,nt)=>{const t=$('#busy-t');if(t)t.textContent=`Montando o PDF… página ${i} de ${nt}`;});}
+    catch(e){info('Não foi possível gerar o PDF',esc(e.message||String(e)));return;}
+    $('#modal').classList.remove('on');
+    const url=URL.createObjectURL(blob),el=document.createElement('a');el.href=url;el.download=fname;document.body.appendChild(el);el.click();el.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);toast('PDF gerado');return;
+  }
   if(!inFrame){
     const t=document.title;document.title=fname.replace(/\.pdf$/,'');
     setTimeout(()=>{window.print();setTimeout(()=>document.title=t,500);},150);return;
