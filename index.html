@@ -43,6 +43,7 @@ a{color:inherit}
 .top .who small{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .top .who span{font-family:var(--serif);font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--line2);background:transparent;border-radius:2px;cursor:pointer;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);transition:.15s}
+a.btn{text-decoration:none}
 .btn:hover{color:var(--ink);border-color:var(--ink2)}
 .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
 .btn.primary:hover{background:#ff1a1a}
@@ -1091,6 +1092,25 @@ async function pdfBlob(onProgress){
     return pdf.output('blob');
   }finally{rep.classList.remove('render');}
 }
+let LAST_PDF=null;
+function pdfPronto(blob,fname){ // iPad: o Safari só baixa/compartilha a partir de um toque, então mostramos botões
+  if(LAST_PDF&&LAST_PDF.url)URL.revokeObjectURL(LAST_PDF.url);
+  const url=URL.createObjectURL(blob);LAST_PDF={blob,fname,url};
+  let podeCompartilhar=false;try{podeCompartilhar=!!(navigator.canShare&&navigator.canShare({files:[new File([blob],fname,{type:'application/pdf'})]}));}catch(e){}
+  $('#modal-box').innerHTML=`<div class="eyebrow">PDF pronto</div><h3>${esc(fname.replace(/\.pdf$/,''))}</h3>
+  <p style="color:var(--ink2);margin:8px 0 0">Toque em uma opção para salvar ou enviar o arquivo.</p>
+  <div class="acts" style="justify-content:flex-start;gap:10px">
+    ${podeCompartilhar?'<button class="btn primary" id="b-share">Compartilhar ou salvar</button>':''}
+    <a class="btn ${podeCompartilhar?'':'primary'}" href="${url}" download="${esc(fname)}" id="b-dl">Baixar</a>
+    <a class="btn" href="${url}" target="_blank" rel="noopener">Abrir PDF</a>
+    <button class="btn ghost" data-close>Fechar</button></div>`;
+  $('#modal').classList.add('on');
+}
+async function compartilharPDF(){
+  if(!LAST_PDF)return;
+  try{await navigator.share({files:[new File([LAST_PDF.blob],LAST_PDF.fname,{type:'application/pdf'})],title:LAST_PDF.fname});}
+  catch(e){if(e&&e.name!=='AbortError')toast('Não foi possível compartilhar. Use Baixar ou Abrir PDF.');}
+}
 async function gerarPDF(){
   buildReport();
   const fname='Planejamento Financeiro - '+familyName().replace(/[\\/:*?"<>|]/g,'')+'.pdf';
@@ -1099,9 +1119,7 @@ async function gerarPDF(){
     let blob;
     try{blob=await pdfBlob((i,nt)=>{const t=$('#busy-t');if(t)t.textContent=`Montando o PDF… página ${i} de ${nt}`;});}
     catch(e){info('Não foi possível gerar o PDF',esc(e.message||String(e)));return;}
-    $('#modal').classList.remove('on');
-    const url=URL.createObjectURL(blob),el=document.createElement('a');el.href=url;el.download=fname;document.body.appendChild(el);el.click();el.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);toast('PDF gerado');return;
+    pdfPronto(blob,fname);return;
   }
   if(!inFrame){
     const t=document.title;document.title=fname.replace(/\.pdf$/,'');
@@ -1151,6 +1169,7 @@ document.addEventListener('click',e=>{
   const add=e.target.closest('[data-add]');if(add){const k=add.dataset.add;const tpl={dependentes:{nome:'',nascimento:'',idade:''},invest:{inst:'',valor:''},imob:{item:'',valor:''},partic:{empresa:'',valor:''},financ:{nome:'',parcela:'',rest:'',saldo:'',taxa:'',tabela:'Price'},cartas:{nome:'',valor:'',parcela:'',rest:'',taxa:''},fluxo:{classe:'Renda Fixa',ativo:'',valor:'',idx:'IPCA+',taxa:'',freq:'Mensal',ir:true}}[k];get(S,k).push({...tpl});render();persist();return;}
   const del=e.target.closest('[data-del]');if(del){get(S,del.dataset.del).splice(+del.dataset.i,1);render();persist();return;}
   if(e.target.closest('#b-pdf')||e.target.closest('#b-pdf2')){openPDF();return;}
+  if(e.target.closest('#b-share')){compartilharPDF();return;}
   if(e.target.closest('#b-go')){$('#modal').classList.remove('on');render();gerarPDF();return;}
   if(e.target.closest('[data-close]')||e.target.id==='modal'){closePDF();return;}
   const all=e.target.closest('[data-all]');if(all){PDF_LIST.forEach(([k])=>{if(hasData(k))S.rel.secoes[k]=all.dataset.all==='1';});persist();openPDF();return;}
