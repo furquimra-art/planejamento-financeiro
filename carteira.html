@@ -834,11 +834,11 @@ function pipeTransf(){
   const bloco=(tipo,titulo,mk,md)=>{
     const L=DB.pipe.filter(x=>x.tipo===tipo),ab=L.filter(x=>PIPE_ABERTO.includes(x.status)),sAb=ab.reduce((a,x)=>a+(x.valor||0),0),meta=nOr(C[mk],md);
     const veio=m=>L.filter(x=>x.status==='Veio'&&(x.veioEm||'').startsWith(m)),cM=veio(mesA).length,vM=veio(mesA).reduce((a,x)=>a+(x.valor||0),0);
-    const seg=['Vindo','Em negociação','Mapeado'].map(s=>{const v=ab.filter(x=>x.status===s).reduce((a,x)=>a+(x.valor||0),0);return v?`<i style="width:${(v/sAb*100).toFixed(1)}%;background:${PIPE_COR[s]}" title="${s}: ${brl(v)}"></i>`:'';}).join('');
+    const sTot=sAb+vM,seg=[['Veio',vM],...['Vindo','Em negociação','Mapeado'].map(s=>[s,ab.filter(x=>x.status===s).reduce((a,x)=>a+(x.valor||0),0)])].map(([s,v])=>v?`<i style="width:${(v/sTot*100).toFixed(1)}%;background:${PIPE_COR[s]}" title="${s==='Veio'?'Veio no mês':s}: ${brl(v)}"></i>`:'').join('');
     const chips=ms.map(m=>{const c=veio(m).length,ok=meta>0&&c>=meta,cur=m===mesA,no=meta>0&&!ok&&!cur;return `<div class="mchip${ok?' ok':no?' no':''}${cur?' cur':''}"><small>${mesCurto(m)}</small><b>${c}</b><em>${meta?(ok?'✓ meta':cur?`de ${String(meta).replace('.',',')}`:'abaixo'):'&nbsp;'}</em></div>`;}).join('');
     return `<div class="tbox"><div class="tbox-h"><h3>${titulo}</h3><div class="f tmeta"><label>Meta por mês (qtd)</label><div class="inp"><input inputmode="numeric" data-pc="${mk}" value="${meta||''}" placeholder="sem meta"></div></div></div>
       <div class="tnum"><div><small>Em aberto</small><b>${brlC(sAb)}</b><em>${ab.length} em andamento</em></div><div><small>Este mês</small><b>${meta?`${cM} de ${String(meta).replace('.',',')}`:cM}</b><em>${cM?brlC(vM)+' concluído'+(cM>1?'s':''):meta&&cM<meta?'falta '+(meta-cM):'nenhuma concluída'}</em></div></div>
-      <div class="pbar-t tbar">${seg||''}</div><div class="tleg">${['Vindo','Em negociação','Mapeado'].map(s=>`<span><i style="background:${PIPE_COR[s]}"></i>${s} ${ab.filter(x=>x.status===s).length}</span>`).join('')}</div>
+      <div class="pbar-t tbar">${seg||''}</div><div class="tleg"><span style="color:${PIPE_TXT.Veio}"><i style="background:${PIPE_COR.Veio}"></i>Veio no mês ${cM}</span>${['Vindo','Em negociação','Mapeado'].map(s=>`<span><i style="background:${PIPE_COR[s]}"></i>${s} ${ab.filter(x=>x.status===s).length}</span>`).join('')}</div>
 </div>`;};
   return `<div class="grid g2">${bloco('Portabilidade Prev','Portabilidade de previdência','metaPort',1)}${bloco('STVM','STVM','metaStvm',0)}</div>`;
 }
@@ -1340,6 +1340,12 @@ pipe(){
   </div>
   <div class="sec-mini"><div class="eyebrow">STVM e portabilidade de previdência</div><p class="muted">Também entram no pipe e no captado do mês. A portabilidade tem meta própria de quantidade por mês.</p></div>
   <div id="pipe-transf">${pipeTransf()}</div>
+  <div class="card" style="margin-top:20px"><div class="card-head"><div><h3>Veio</h3><p class="sub" id="veio-cnt"></p></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><div class="f" style="min-width:180px"><label>Buscar</label><div class="inp"><input id="veio-q" value="${esc(VF.q)}" placeholder="Nome ou pnumper"></div></div>
+    <div class="f" style="min-width:170px"><label>Tipo</label><div class="inp"><select id="veio-t">${[['*','Todos'],['','Captação'],['Portabilidade Prev','Portabilidade de prev'],['STVM','STVM']].map(([v,l])=>`<option value="${v}" ${VF.t===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
+    <div class="f" style="min-width:180px"><label>Mês</label><div class="inp"><select id="veio-m"></select></div></div></div></div>
+    <p class="muted" style="font-size:12.5px;margin:0 0 10px">Tudo o que já entrou: captação, STVM e portabilidade. Dá para editar tudo aqui, inclusive o dia em que veio. Se mudar o status, ele volta para a lista dele mais abaixo.</p>
+    <div class="scroll" id="veio-lista"></div></div>
   <div class="card" style="margin-top:20px"><h3>Adicionar ao pipeline</h3><p class="sub">Comece a digitar o nome: se for cliente da carteira, ele aparece na lista e o pnumper vem sozinho. Se não for, entra como cliente novo.</p>
     <div class="fields pipef" id="pipe-f">
       <div class="f"><label>Tipo</label><div class="inp"><select data-pa="tipo">${Object.entries(TIPO_NOME).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div></div>
@@ -1364,13 +1370,7 @@ pipe(){
     <div style="display:flex;gap:12px;flex-wrap:wrap"><div class="f" style="min-width:180px"><label>Buscar</label><div class="inp"><input id="transf-q" value="${esc(TF.q)}" placeholder="Nome"></div></div>
     <div class="f" style="min-width:170px"><label>Tipo</label><div class="inp"><select id="transf-t">${[['','Os dois'],['Portabilidade Prev','Portabilidade de prev'],['STVM','STVM']].map(([v,l])=>`<option value="${v}" ${TF.t===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
     <div class="f" style="min-width:160px"><label>Mostrar</label><div class="inp"><select id="transf-fl">${[['abertos','Em aberto'],['todos','Todos'],...PIPE_ST.map(s=>[s,s])].map(([v,l])=>`<option value="${v}" ${TF.f===v?'selected':''}>${l}</option>`).join('')}</select></div></div></div></div>
-    <div class="scroll" id="transf-lista"></div></div>
-  <div class="card" style="margin-top:20px"><div class="card-head"><div><h3>Veio</h3><p class="sub" id="veio-cnt"></p></div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap"><div class="f" style="min-width:180px"><label>Buscar</label><div class="inp"><input id="veio-q" value="${esc(VF.q)}" placeholder="Nome ou pnumper"></div></div>
-    <div class="f" style="min-width:170px"><label>Tipo</label><div class="inp"><select id="veio-t">${[['*','Todos'],['','Captação'],['Portabilidade Prev','Portabilidade de prev'],['STVM','STVM']].map(([v,l])=>`<option value="${v}" ${VF.t===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
-    <div class="f" style="min-width:180px"><label>Mês</label><div class="inp"><select id="veio-m"></select></div></div></div></div>
-    <p class="muted" style="font-size:12.5px;margin:0 0 10px">Tudo o que já entrou: captação, STVM e portabilidade. Dá para editar tudo aqui, inclusive o dia em que veio. Se mudar o status, ele volta para a lista dele lá em cima.</p>
-    <div class="scroll" id="veio-lista"></div></div>`;
+    <div class="scroll" id="transf-lista"></div></div>`;
 },
 rem(){
   const sems=remSems();if(!RF.sem||!sems.includes(RF.sem))RF.sem=sems[0];
